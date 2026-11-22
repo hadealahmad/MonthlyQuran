@@ -67,9 +67,9 @@
   display: flex;
 }
 
-/* RTL Support - Keep original order */
+/* RTL Support - Natural right-to-left order */
 [dir="rtl"] .bottom-nav {
-  direction: ltr;
+  direction: rtl;
 }
 
 /* Hide bottom nav on setup view */

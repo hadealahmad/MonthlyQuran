@@ -15,6 +15,74 @@ const UIComponents = {
     return button;
   },
 
+  // Parse any Arabic/Latin numeral or fraction from text reference
+  parseNumberFromRef(str) {
+    if (!str) return null;
+    const normalized = String(str)
+      .replace(/[٠۰]/g, '0').replace(/[١۱]/g, '1').replace(/[٢۲]/g, '2')
+      .replace(/[٣۳]/g, '3').replace(/[٤۴]/g, '4').replace(/[٥۵]/g, '5')
+      .replace(/[٦۶]/g, '6').replace(/[٧۷]/g, '7').replace(/[٨۸]/g, '8')
+      .replace(/[٩۹]/g, '9');
+
+    const fracMatch = normalized.match(/(\d+)\s*([½¼¾])/);
+    if (fracMatch) {
+      const whole = parseInt(fracMatch[1], 10);
+      const frac = fracMatch[2];
+      const fracVal = frac === '½' ? 0.5 : (frac === '¼' ? 0.25 : 0.75);
+      return whole + fracVal;
+    }
+    const match = normalized.match(/(\d+(\.\d+)?)/);
+    return match ? parseFloat(match[1]) : null;
+  },
+
+  // Resolve the exact starting page, span, and ending page for any task
+  resolveTaskPageRange(item, unitType = 'page', unitSize = null, config = null) {
+    if (!item) return { startPage: 1, endPage: 1, pageSpan: 1 };
+    const effectiveUnitType = (unitType === 'quarter_hizb' ? 'rubu_al_hizb' : (unitType || 'page')); // terminology: ignore
+    const parsedRefNumber = this.parseNumberFromRef(item.content_reference);
+    const size = unitSize != null ? Math.max(1, parseFloat(unitSize)) : 1;
+
+    let startPage = 1;
+    let endPage = 1;
+
+    if (effectiveUnitType === 'page') {
+      if (parsedRefNumber !== null && !isNaN(parsedRefNumber) && parsedRefNumber >= 1 && parsedRefNumber <= 604) {
+        startPage = Math.floor(parsedRefNumber);
+      } else if (item.id) {
+        const match = item.id.match(/(?:item-page|new-[\d-]+)-(\d+)/);
+        if (match) {
+          const itemNumber = parseInt(match[1], 10);
+          const configStart = (config && config.start_page != null) ? parseInt(config.start_page, 10) : 1;
+          startPage = configStart + (itemNumber - 1) * size;
+        }
+      }
+      startPage = Math.max(1, Math.min(604, Math.floor(startPage)));
+      endPage = Math.min(604, Math.floor(startPage + Math.ceil(size) - 1));
+    } else if (effectiveUnitType === 'rubu_al_hizb') {
+      const rubuAlHizbNumber = parsedRefNumber || 1;
+      startPage = Math.min(604, Math.max(1, Math.round((rubuAlHizbNumber - 1) * 2.516) + 1));
+      endPage = Math.min(604, Math.max(startPage, Math.round(rubuAlHizbNumber * 2.516)));
+    } else if (effectiveUnitType === 'hizb') {
+      const hizbNumber = parsedRefNumber || 1;
+      startPage = Math.min(604, Math.max(1, Math.round((hizbNumber - 1) * 10.06) + 1));
+      endPage = Math.min(604, Math.max(startPage, Math.round(hizbNumber * 10.06)));
+    } else if (effectiveUnitType === 'juz') {
+      const juzPages = [1, 22, 42, 62, 82, 102, 122, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
+      const juzNumber = Math.max(1, Math.min(30, parsedRefNumber || 1));
+      startPage = juzPages[juzNumber - 1] || 1;
+      endPage = juzPages[juzNumber] ? (juzPages[juzNumber] - 1) : 604;
+    } else {
+      startPage = (parsedRefNumber && parsedRefNumber >= 1 && parsedRefNumber <= 604) ? Math.floor(parsedRefNumber) : 1;
+      endPage = startPage;
+    }
+
+    return {
+      startPage: Math.max(1, Math.min(604, Math.floor(startPage))),
+      endPage: Math.max(startPage, Math.min(604, Math.floor(endPage))),
+      pageSpan: Math.max(1, Math.floor(endPage - startPage + 1))
+    };
+  },
+
   // Create a task card with priority badge
   createTaskCard(item, stationNumber = null, priority = 1, isCompleted = false, unitType = 'page', unitSize = null, config = null, isCatchup = false, isOverdue = false, originalDueDate = null) {
     const card = document.createElement('div');
@@ -191,56 +259,31 @@ const UIComponents = {
     // Add checkbox first
     actions.appendChild(checkbox);
 
-    // Read icon button (if online and unit type is page) - placed on opposite side from checkbox
-    if (navigator.onLine && unitType === 'page') {
-      // Extract page number from content_reference (handles fractional numbers like "3½" or "3.5")
-      // Try to match fractional notation first (e.g., "3½", "1¼", "2¾")
-      let pageNumber = null;
-      const fractionalMatch = item.content_reference.match(/(\d+)([½¼¾])/);
-      if (fractionalMatch) {
-        const whole = parseInt(fractionalMatch[1]);
-        const fraction = fractionalMatch[2];
-        if (fraction === '½') pageNumber = whole + 0.5;
-        else if (fraction === '¼') pageNumber = whole + 0.25;
-        else if (fraction === '¾') pageNumber = whole + 0.75;
+    // Read icon button (available for all tasks)
+    const pageRange = this.resolveTaskPageRange(item, unitType, unitSize, config);
+    if (pageRange && pageRange.startPage >= 1 && pageRange.startPage <= 604) {
+      const readIconBtn = document.createElement('button');
+      readIconBtn.type = 'button';
+      readIconBtn.className = 'btn-icon';
+      readIconBtn.setAttribute('aria-label', i18n.t('today.readText'));
+      readIconBtn.title = i18n.t('today.readText');
+      readIconBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        UIComponents.showReadingModal(item.id, station, currentDate, pageRange.startPage, unitType, pageRange.pageSpan, pageRange.endPage);
+      });
+
+      // Add book icon
+      if (typeof SVGUtils !== 'undefined') {
+        const bookIcon = SVGUtils.createBookIcon();
+        bookIcon.style.cssText = 'width: 1.25rem; height: 1.25rem;';
+        readIconBtn.appendChild(bookIcon);
       } else {
-        // Try decimal format (e.g., "3.5")
-        const decimalMatch = item.content_reference.match(/(\d+\.?\d*)/);
-        if (decimalMatch) {
-          pageNumber = parseFloat(decimalMatch[1]);
-        } else {
-          // Fallback to integer
-          const intMatch = item.content_reference.match(/\d+/);
-          if (intMatch) {
-            pageNumber = parseInt(intMatch[0]);
-          }
-        }
+        readIconBtn.textContent = '📖';
       }
-      
-      if (pageNumber !== null) {
-        const readIconBtn = document.createElement('button');
-        readIconBtn.type = 'button';
-        readIconBtn.className = 'btn-icon';
-        readIconBtn.setAttribute('aria-label', i18n.t('today.readText'));
-        readIconBtn.style.cssText = 'margin-left: 0.5rem;';
-        readIconBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          UIComponents.showReadingModal(item.id, station, currentDate, pageNumber, 'page', unitSize);
-        });
 
-        // Add book icon
-        if (typeof SVGUtils !== 'undefined') {
-          const bookIcon = SVGUtils.createBookIcon();
-          bookIcon.style.cssText = 'width: 1.25rem; height: 1.25rem;';
-          readIconBtn.appendChild(bookIcon);
-        } else {
-          readIconBtn.textContent = '📖';
-        }
-
-        // Insert before checkbox (so it appears on the left in LTR, right in RTL)
-        actions.insertBefore(readIconBtn, checkbox);
-      }
+      // Insert before checkbox (so it appears on the left in LTR, right in RTL)
+      actions.insertBefore(readIconBtn, checkbox);
     }
 
     content.appendChild(actions);
@@ -422,40 +465,23 @@ const UIComponents = {
     } else {
       const unitType = (config && config.unit_type) || 'page';
       const unitSize = (config && config.unit_size != null) ? config.unit_size : null;
-      if (navigator.onLine && unitType === 'page') {
-        let pageNumber = null;
-        const fractionalMatch = item.content_reference && item.content_reference.match(/(\d+)([½¼¾])/);
-        if (fractionalMatch) {
-          const whole = parseInt(fractionalMatch[1], 10);
-          const fraction = fractionalMatch[2];
-          if (fraction === '½') pageNumber = whole + 0.5;
-          else if (fraction === '¼') pageNumber = whole + 0.25;
-          else if (fraction === '¾') pageNumber = whole + 0.75;
-        } else {
-          const decimalMatch = item.content_reference && item.content_reference.match(/(\d+\.?\d*)/);
-          if (decimalMatch) pageNumber = parseFloat(decimalMatch[1]);
-          else {
-            const intMatch = item.content_reference && item.content_reference.match(/\d+/);
-            if (intMatch) pageNumber = parseInt(intMatch[0], 10);
-          }
+      const pageRange = UIComponents.resolveTaskPageRange(item, unitType, unitSize, config);
+      if (pageRange && pageRange.startPage >= 1 && pageRange.startPage <= 604) {
+        const readBtn = document.createElement('button');
+        readBtn.type = 'button';
+        readBtn.className = 'btn btn-sm btn-outline step-detail-read';
+        readBtn.setAttribute('aria-label', i18n.t('today.readText'));
+        readBtn.textContent = i18n.t('today.readText') || 'Read';
+        readBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          UIComponents.showReadingModal(item.id, reviewDate.station, reviewDate.date, pageRange.startPage, unitType, pageRange.pageSpan, pageRange.endPage);
+        });
+        if (typeof SVGUtils !== 'undefined') {
+          const bookIcon = SVGUtils.createBookIcon();
+          bookIcon.style.cssText = 'width: 1rem; height: 1rem; margin-inline-end: 0.25rem;';
+          readBtn.insertBefore(bookIcon, readBtn.firstChild);
         }
-        if (pageNumber !== null) {
-          const readBtn = document.createElement('button');
-          readBtn.type = 'button';
-          readBtn.className = 'btn btn-sm btn-outline step-detail-read';
-          readBtn.setAttribute('aria-label', i18n.t('today.readText'));
-          readBtn.textContent = i18n.t('today.readText') || 'Read';
-          readBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            UIComponents.showReadingModal(item.id, reviewDate.station, reviewDate.date, pageNumber, 'page', unitSize);
-          });
-          if (typeof SVGUtils !== 'undefined') {
-            const bookIcon = SVGUtils.createBookIcon();
-            bookIcon.style.cssText = 'width: 1rem; height: 1rem; margin-right: 0.25rem;';
-            readBtn.insertBefore(bookIcon, readBtn.firstChild);
-          }
-          actions.appendChild(readBtn);
-        }
+        actions.appendChild(readBtn);
       }
     }
 
@@ -594,414 +620,646 @@ const UIComponents = {
     return `https://everyayah.com/data/${reciter}/${surahStr}${ayahStr}.mp3`;
   },
 
-  // Show reading modal
-  async showReadingModal(itemId, stationNumber, date, unitNumber, unitType = 'page', unitSize = null) {
-    // Create modal overlay
-    const overlay = document.createElement('div');
-    overlay.className = 'dialog-overlay';
-    overlay.dataset.modalType = 'reading'; // For easier identification
-    overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(4px);
-      z-index: 2000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    `;
-
-    // Create modal container
-    const modal = document.createElement('div');
-    modal.className = 'dialog';
-    modal.style.cssText = `
-      background-color: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      max-width: 500px;
-      width: 100%;
-      height: 80vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-      overflow: hidden;
-      animation: dialog-appear 0.2s ease-out;
-    `;
-
-    // Header
-    const header = document.createElement('div');
-    header.style.cssText = `
-      padding: 1rem;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    `;
-
-    const title = document.createElement('h3');
-    title.style.cssText = 'font-size: 1.125rem; font-weight: 600; margin: 0; color: var(--fg);';
-    const size = unitSize != null ? parseFloat(unitSize) : 1;
-    if (unitType === 'page' && size > 1) {
-      const endPage = unitNumber + size;
-      title.textContent = Algorithm.formatPageRangeLabel(unitType, unitNumber, endPage);
-    } else {
-      title.textContent = Algorithm.formatContentReference(unitType, unitNumber);
+  // Show reading modal with authentic 15-line Madina Mushaf layout, rasm_uthmani typography and MP3Quran audio
+  async showReadingModal(itemId, stationNumber, date, unitNumber, unitType = 'page', unitSize = null, targetEndPage = null) {
+    // 1. Calculate section bounds
+    const sectionStartPage = Math.max(1, Math.min(604, Math.floor(unitNumber || 1)));
+    let sectionEndPage = sectionStartPage;
+    if (targetEndPage != null) {
+      sectionEndPage = Math.max(sectionStartPage, Math.min(604, Math.floor(targetEndPage)));
+    } else if (unitSize != null && parseFloat(unitSize) > 1) {
+      sectionEndPage = Math.min(604, sectionStartPage + Math.ceil(parseFloat(unitSize)) - 1);
     }
-    header.appendChild(title);
+
+    let currentPageNumber = sectionStartPage;
+    let currentFontSize = 16;
+    let currentFontFamily = 'Hafs';
+
+    const toArabicDigits = (num) => {
+      const hindiDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return String(num).replace(/[0-9]/g, (digit) => hindiDigits[+digit]);
+    };
+
+    // 2. Fullscreen Immersive Modal Container
+    const modal = document.createElement('div');
+    modal.className = 'mushaf-fullscreen-modal';
+    modal.dataset.modalType = 'reading';
+
+    // 3. Minimal Top Bar
+    const topBar = document.createElement('div');
+    topBar.className = 'mushaf-topbar';
+
+    // Right section (Close button + Page Reference)
+    const topBarRight = document.createElement('div');
+    topBarRight.className = 'mushaf-topbar-section';
+    topBarRight.style.cssText = 'flex: 1; min-width: 0;';
 
     const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
     closeBtn.className = 'btn-icon';
-    closeBtn.appendChild(SVGUtils.createCloseIcon());
-    closeBtn.style.cssText = 'width: 2rem; height: 2rem; font-size: 1.25rem;';
-    const audioPlayer = new Audio();
-    let currentPlayBtn = null;
+    closeBtn.style.cssText = 'flex-shrink: 0;';
+    closeBtn.setAttribute('aria-label', i18n.t('dialog.close') || 'إغلاق');
+    closeBtn.title = i18n.t('dialog.close') || 'إغلاق (Esc)';
+    if (typeof SVGUtils !== 'undefined') {
+      closeBtn.appendChild(SVGUtils.createCloseIcon());
+    } else {
+      closeBtn.textContent = '✕';
+    }
+    topBarRight.appendChild(closeBtn);
 
-    const stopAudio = () => {
-      audioPlayer.pause();
-      audioPlayer.src = '';
-      if (currentPlayBtn) {
-        if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-          currentPlayBtn.replaceChildren(SVGUtils.createPlayIcon());
+    // Page Reference & Surah Info
+    const topBarCenter = document.createElement('div');
+    topBarCenter.className = 'mushaf-topbar-info';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'mushaf-topbar-title';
+
+    const subTitleEl = document.createElement('div');
+    subTitleEl.className = 'mushaf-topbar-sub';
+    if (sectionStartPage === sectionEndPage) {
+      subTitleEl.textContent = `المقطع المطلوب: ص ${toArabicDigits(sectionStartPage)}`;
+    } else {
+      subTitleEl.textContent = `المقطع المطلوب: ص ${toArabicDigits(sectionStartPage)}–${toArabicDigits(sectionEndPage)}`;
+    }
+
+    topBarCenter.appendChild(titleEl);
+    topBarCenter.appendChild(subTitleEl);
+    topBarRight.appendChild(topBarCenter);
+
+    // Left section (Audio button, Zoom controls & Theme switcher)
+    const topBarLeft = document.createElement('div');
+    topBarLeft.className = 'mushaf-topbar-section';
+    topBarLeft.style.cssText = 'flex-shrink: 0;';
+
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'btn-icon';
+    themeBtn.setAttribute('aria-label', (typeof i18n !== 'undefined' ? i18n.t('settings.theme') : 'المظهر'));
+    themeBtn.title = (typeof i18n !== 'undefined' ? i18n.t('settings.theme') : 'المظهر');
+
+    const renderThemeIcon = () => {
+      const cur = (typeof Theme !== 'undefined') ? Theme.getTheme() : 'light';
+      themeBtn.replaceChildren();
+      if (typeof SVGUtils !== 'undefined') {
+        if (cur === 'dark') {
+          themeBtn.appendChild(SVGUtils.createSunIcon());
         } else {
-          currentPlayBtn.textContent = '▶';
+          themeBtn.appendChild(SVGUtils.createMoonIcon());
         }
-        currentPlayBtn = null;
+      } else {
+        themeBtn.textContent = cur === 'dark' ? '☀️' : '🌙';
       }
     };
+    renderThemeIcon();
 
-    const closeModal = () => {
-      stopAudio();
-      overlay.remove();
-    };
-
-    closeBtn.onclick = closeModal;
-
-    audioPlayer.addEventListener('ended', () => {
-      if (currentPlayBtn) {
-        if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-          currentPlayBtn.replaceChildren(SVGUtils.createPlayIcon());
-        } else {
-          currentPlayBtn.textContent = '▶';
-        }
-        currentPlayBtn = null;
+    themeBtn.addEventListener('click', async () => {
+      if (typeof HapticsService !== 'undefined') HapticsService.selection();
+      if (typeof Theme !== 'undefined') {
+        await Theme.toggle();
+        renderThemeIcon();
       }
     });
 
-    audioPlayer.addEventListener('error', (err) => {
-      console.error('Audio playback error:', err);
-      if (currentPlayBtn) {
-        if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-          currentPlayBtn.replaceChildren(SVGUtils.createPlayIcon());
-        } else {
-          currentPlayBtn.textContent = '▶';
-        }
-        currentPlayBtn = null;
-      }
-    });
-    header.appendChild(closeBtn);
+    const onThemeChanged = () => {
+      renderThemeIcon();
+    };
+    window.addEventListener('themechanged', onThemeChanged);
 
-    modal.appendChild(header);
+    const zoomOutBtn = document.createElement('button');
+    zoomOutBtn.type = 'button';
+    zoomOutBtn.className = 'btn btn-outline btn-sm';
+    zoomOutBtn.style.cssText = 'padding: 0 0.5rem; min-width: 2rem;';
+    zoomOutBtn.textContent = 'A-';
+    zoomOutBtn.title = 'تصغير الخط';
 
-    // Content area
-    const content = document.createElement('div');
-    content.className = 'reading-content mushaf-page';
-    content.style.cssText = `
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 1.5rem 1.25rem 1rem;
-      direction: rtl;
-      background-color: var(--bg);
-      color: var(--fg);
-    `;
+    const zoomInBtn = document.createElement('button');
+    zoomInBtn.type = 'button';
+    zoomInBtn.className = 'btn btn-outline btn-sm';
+    zoomInBtn.style.cssText = 'padding: 0 0.5rem; min-width: 2rem;';
+    zoomInBtn.textContent = 'A+';
+    zoomInBtn.title = 'تكبير الخط';
 
-    // Add loading state
-    content.textContent = i18n.t('reading.loading');
-    modal.appendChild(content);
+    const playAllBtn = document.createElement('button');
+    playAllBtn.type = 'button';
+    playAllBtn.className = 'btn btn-primary btn-sm reading-audio-btn';
+    playAllBtn.style.cssText = 'padding: 0 0.625rem;';
 
-    // Footer
-    const footer = document.createElement('div');
-    footer.style.cssText = `
-      padding: 1rem;
-      border-top: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    `;
+    topBarLeft.appendChild(themeBtn);
+    topBarLeft.appendChild(zoomOutBtn);
+    topBarLeft.appendChild(zoomInBtn);
+    topBarLeft.appendChild(playAllBtn);
 
-    // Completion toggle button
+    topBar.appendChild(topBarRight);
+    topBar.appendChild(topBarLeft);
+    modal.appendChild(topBar);
+
+    // 4. Viewport Area (holding centered Mushaf page & desktop floating chevrons)
+    const viewport = document.createElement('div');
+    viewport.className = 'mushaf-viewport';
+
+    // In RTL Arabic: Next Page (advance forward) is on the LEFT
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'mushaf-nav-btn next-btn';
+    nextBtn.textContent = '‹';
+    nextBtn.title = 'الصفحة التالية (السهم الأيسر)';
+    nextBtn.setAttribute('aria-label', 'الصفحة التالية');
+
+    // In RTL Arabic: Previous Page (go backward) is on the RIGHT
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'mushaf-nav-btn prev-btn';
+    prevBtn.textContent = '›';
+    prevBtn.title = 'الصفحة السابقة (السهم الأيمن)';
+    prevBtn.setAttribute('aria-label', 'الصفحة السابقة');
+
+    viewport.appendChild(nextBtn);
+    viewport.appendChild(prevBtn);
+
+    const pageContainer = document.createElement('div');
+    pageContainer.className = 'mushaf-page-wrapper';
+    viewport.appendChild(pageContainer);
+    modal.appendChild(viewport);
+
+    // 5. Minimal Bottom Bar (with clean Prev/Next buttons so mobile never overlaps Quran text)
+    const bottomBar = document.createElement('div');
+    bottomBar.className = 'mushaf-bottombar';
+
+    const bottomNavGroup = document.createElement('div');
+    bottomNavGroup.className = 'mushaf-bottom-nav-group';
+
+    const bottomPrevBtn = document.createElement('button');
+    bottomPrevBtn.type = 'button';
+    bottomPrevBtn.className = 'mushaf-bottom-nav-btn';
+    bottomPrevBtn.textContent = '› السابقة';
+    bottomPrevBtn.setAttribute('aria-label', 'الصفحة السابقة');
+
+    const bottomNextBtn = document.createElement('button');
+    bottomNextBtn.type = 'button';
+    bottomNextBtn.className = 'mushaf-bottom-nav-btn';
+    bottomNextBtn.textContent = 'التالية ‹';
+    bottomNextBtn.setAttribute('aria-label', 'الصفحة التالية');
+
+    bottomNavGroup.appendChild(bottomPrevBtn);
+    bottomNavGroup.appendChild(bottomNextBtn);
+    bottomBar.appendChild(bottomNavGroup);
+
+    const hintText = document.createElement('span');
+    hintText.className = 'mushaf-tip-text';
+    hintText.textContent = 'انقر على أي آية للاستماع إليها • الأسهم للتنقل';
+    bottomBar.appendChild(hintText);
+
     const isCompleted = await Storage.isReviewCompleted(itemId, stationNumber, date);
-    const toggleCompletionBtn = document.createElement('button');
-    toggleCompletionBtn.className = `btn ${isCompleted ? 'btn-success' : 'btn-outline-success'}`;
-    toggleCompletionBtn.style.cssText = 'width: 100%;';
-    toggleCompletionBtn.textContent = i18n.t('reading.markAsRead');
-
-    toggleCompletionBtn.addEventListener('click', async () => {
-      const isCompleted = await Storage.isReviewCompleted(itemId, stationNumber, date);
-
-      if (isCompleted) {
+    const toggleCompleteBtn = document.createElement('button');
+    toggleCompleteBtn.type = 'button';
+    toggleCompleteBtn.className = `btn btn-sm ${isCompleted ? 'btn-success' : 'btn-outline-success'}`;
+    toggleCompleteBtn.textContent = isCompleted ? 'تمت المراجعة ✓' : 'تحديد كمكتمل';
+    toggleCompleteBtn.addEventListener('click', async () => {
+      const completed = await Storage.isReviewCompleted(itemId, stationNumber, date);
+      if (completed) {
         if (typeof HapticsService !== 'undefined') HapticsService.light();
         await Storage.unmarkReviewComplete(itemId, stationNumber, date);
       } else {
         if (typeof HapticsService !== 'undefined') HapticsService.success();
         await Storage.markReviewComplete(itemId, stationNumber, date);
       }
-
-      toggleCompletionBtn.className = `btn ${!isCompleted ? 'btn-success' : 'btn-outline-success'}`;
-
+      toggleCompleteBtn.className = `btn btn-sm ${!completed ? 'btn-success' : 'btn-outline-success'}`;
+      toggleCompleteBtn.textContent = !completed ? 'تمت المراجعة ✓' : 'تحديد كمكتمل';
       if (window.UI?.renderTodayView) {
         const uiDate = window.UI.currentDate || new Date();
         await window.UI.renderTodayView(uiDate);
       }
     });
+    bottomBar.appendChild(toggleCompleteBtn);
+    modal.appendChild(bottomBar);
 
-    footer.appendChild(toggleCompletionBtn);
+    document.body.appendChild(modal);
 
-    overlay.appendChild(modal);
-    document.body.appendChild(overlay);
+    // 6. Audio Player & Playlist State
+    const audioPlayer = new Audio();
+    let currentAyahPlaylistIndex = -1;
+    let playlist = [];
+    let isAutoSectionPlay = false;
 
-    // Close on overlay click
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeModal();
-    });
-
-    // Fetch text data
-    try {
-      let textData = null;
-      if (unitType === 'page') {
-        const size = unitSize != null ? parseFloat(unitSize) : 1;
-        if (size > 1) {
-          // Multi-page unit: fetch range from unitNumber to unitNumber + size
-          const endPage = unitNumber + size;
-          textData = await QuranAPI.fetchPageRange(unitNumber, endPage);
-        } else {
-          // Single page or fractional page (e.g. 3.5 = half of 3 + half of 4)
-          textData = await QuranAPI.fetchPageText(unitNumber);
+    const updatePlayAllBtn = (isPlaying) => {
+      playAllBtn.replaceChildren();
+      if (isPlaying) {
+        playAllBtn.className = 'btn btn-outline btn-sm reading-audio-btn';
+        if (typeof SVGUtils !== 'undefined' && SVGUtils.createPauseIcon) {
+          playAllBtn.appendChild(SVGUtils.createPauseIcon());
         }
+        const label = document.createElement('span');
+        label.textContent = ' إيقاف';
+        playAllBtn.appendChild(label);
       } else {
-        // Fallback for other unit types
-        content.textContent = 'Units other than "Page" are coming soon to the reader.';
+        playAllBtn.className = 'btn btn-primary btn-sm reading-audio-btn';
+        if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
+          playAllBtn.appendChild(SVGUtils.createPlayIcon());
+        }
+        const label = document.createElement('span');
+        label.textContent = ' استماع';
+        playAllBtn.appendChild(label);
+      }
+    };
+    updatePlayAllBtn(false);
+
+    const clearAyahHighlights = (surahNumber, ayahNumber) => {
+      const fragments = pageContainer.querySelectorAll(`.quran-part[data-surah-number="${surahNumber}"][data-ayah-number="${ayahNumber}"]`);
+      fragments.forEach(el => el.classList.remove('playing-ayah'));
+      const words = pageContainer.querySelectorAll(`.quran-word[data-surah-number="${surahNumber}"][data-ayah-number="${ayahNumber}"]`);
+      words.forEach(el => el.classList.remove('reading-word-active'));
+    };
+
+    const highlightAyahElements = (surahNumber, ayahNumber) => {
+      const fragments = pageContainer.querySelectorAll(`.quran-part[data-surah-number="${surahNumber}"][data-ayah-number="${ayahNumber}"]`);
+      fragments.forEach(el => el.classList.add('playing-ayah'));
+    };
+
+    const stopAudio = () => {
+      audioPlayer.pause();
+      if (currentAyahPlaylistIndex >= 0 && playlist[currentAyahPlaylistIndex]) {
+        clearAyahHighlights(playlist[currentAyahPlaylistIndex].surahNumber, playlist[currentAyahPlaylistIndex].ayahNumber);
+      }
+      currentAyahPlaylistIndex = -1;
+      isAutoSectionPlay = false;
+      updatePlayAllBtn(false);
+    };
+
+    const playAyahByIndex = async (index) => {
+      if (index < 0 || index >= playlist.length) {
         return;
       }
 
-      if (textData && textData.data && textData.data.ayahs) {
-        content.replaceChildren();
+      if (currentAyahPlaylistIndex >= 0 && playlist[currentAyahPlaylistIndex] && currentAyahPlaylistIndex !== index) {
+        clearAyahHighlights(playlist[currentAyahPlaylistIndex].surahNumber, playlist[currentAyahPlaylistIndex].ayahNumber);
+      }
 
-        // Helper: Western digits → Arabic-Indic numerals
-        const toArabicNumerals = (n) =>
-          String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+      currentAyahPlaylistIndex = index;
+      const currentItem = playlist[index];
+      highlightAyahElements(currentItem.surahNumber, currentItem.ayahNumber);
 
-        // Mushaf page wrapper
-        const pageWrap = document.createElement('div');
-        pageWrap.style.cssText = `
-          font-family: 'Amiri Quran', 'Amiri', 'Scheherazade New', serif;
-          font-size: 1.25rem;
-          line-height: 2.2;
-          text-align: justify;
-          color: var(--fg);
-          overflow-wrap: break-word;
-          word-break: break-word;
-        `;
+      const sameSource = (audioPlayer.src === currentItem.audioUrl);
+      if (!sameSource) {
+        audioPlayer.src = currentItem.audioUrl;
+      }
 
-        let currentSurah = null;
-        let currentBlock = null;
+      try {
+        if (!sameSource || Math.abs(audioPlayer.currentTime - currentItem.startSec) > 0.4) {
+          audioPlayer.currentTime = currentItem.startSec;
+        }
+        await audioPlayer.play();
+        isAutoSectionPlay = true;
+        updatePlayAllBtn(true);
+      } catch (err) {
+        console.error('Audio playback failed:', err);
+        clearAyahHighlights(currentItem.surahNumber, currentItem.ayahNumber);
+        currentAyahPlaylistIndex = -1;
+        updatePlayAllBtn(false);
+      }
+    };
 
-        const flushBlock = () => {
-          if (currentBlock) { pageWrap.appendChild(currentBlock); currentBlock = null; }
-        };
+    // Real-time word-level tracking as audio progresses
+    audioPlayer.addEventListener('timeupdate', () => {
+      if (currentAyahPlaylistIndex >= 0 && playlist[currentAyahPlaylistIndex]) {
+        const item = playlist[currentAyahPlaylistIndex];
+        const currentTime = audioPlayer.currentTime;
 
-        textData.data.ayahs.forEach(ayah => {
-          // New surah
-          if (currentSurah !== ayah.surah.number) {
-            flushBlock();
-            currentSurah = ayah.surah.number;
-
-            // Surah name banner
-            const surahBanner = document.createElement('div');
-            surahBanner.style.cssText = `
-              text-align: center;
-              margin: 1.25rem 0 0.75rem;
-              padding: 0.5rem 1rem;
-              border-top: 1px solid var(--border-color);
-              border-bottom: 1px solid var(--border-color);
-              font-family: 'Amiri Quran', 'Amiri', serif;
-              font-size: 1.3rem;
-              font-weight: bold;
-              color: var(--fg);
-            `;
-            surahBanner.textContent = ayah.surah.name;
-            pageWrap.appendChild(surahBanner);
-
-            // Bismillah — skip At-Tawbah (9) and Al-Fatiha first ayah (included in text)
-            if (ayah.surah.number !== 9 && !(ayah.surah.number === 1 && ayah.numberInSurah === 1)) {
-              const bismillah = document.createElement('div');
-              bismillah.style.cssText = `
-                text-align: center;
-                font-family: 'Amiri Quran', 'Amiri', serif;
-                font-size: 1.3rem;
-                margin-bottom: 0.75rem;
-                color: var(--fg);
-              `;
-              bismillah.textContent = '\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064E\u0647\u0650 \u0671\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0640\u0670\u0646\u0650 \u0671\u0644\u0631\u0651\u064E\u062D\u0650\u06CC\u0645\u0650';
-              pageWrap.appendChild(bismillah);
-            }
-
-            currentBlock = document.createElement('div');
-            currentBlock.style.cssText = 'text-align: justify; text-align-last: center;';
-          }
-
-          // Ayah text
-          currentBlock.appendChild(document.createTextNode(ayah.text + ' '));
-
-          // Action wrapper for ayah end marker + audio play button
-          const ayahActionGroup = document.createElement('span');
-          ayahActionGroup.style.cssText = `
-            display: inline-flex;
-            align-items: center;
-            vertical-align: middle;
-            gap: 2px;
-            margin: 0 0.2em;
-            white-space: nowrap;
-          `;
-
-          // Ayah end marker: green circle with number (like Uthmani mushaf)
-          const marker = document.createElement('span');
-          marker.style.cssText = `
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 1.6rem;
-            height: 1.6rem;
-            border-radius: 50%;
-            border: 1.5px solid var(--success-bg);
-            font-family: sans-serif;
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: var(--success-bg);
-            vertical-align: middle;
-            white-space: nowrap;
-          `;
-          marker.textContent = toArabicNumerals(ayah.numberInSurah);
-          ayahActionGroup.appendChild(marker);
-
-          // Audio play button
-          const playBtn = document.createElement('button');
-          playBtn.type = 'button';
-          playBtn.className = 'btn-icon ayah-play-btn';
-          playBtn.setAttribute('aria-label', `Play ayah ${ayah.numberInSurah}`);
-          playBtn.style.cssText = `
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 1.3rem;
-            height: 1.3rem;
-            border: none;
-            background: none;
-            color: var(--primary-bg);
-            cursor: pointer;
-            padding: 0;
-            vertical-align: middle;
-            opacity: 0.85;
-            transition: transform 0.15s ease, opacity 0.15s ease;
-          `;
-          if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-            playBtn.appendChild(SVGUtils.createPlayIcon());
+        // Check if current ayah ended
+        if (item.endSec && currentTime >= item.endSec - 0.05) {
+          if (currentAyahPlaylistIndex + 1 < playlist.length) {
+            clearAyahHighlights(item.surahNumber, item.ayahNumber);
+            playAyahByIndex(currentAyahPlaylistIndex + 1);
           } else {
-            playBtn.textContent = '▶';
+            // Reached the end of the current page's playlist!
+            clearAyahHighlights(item.surahNumber, item.ayahNumber);
+            if (isAutoSectionPlay && currentPageNumber < sectionEndPage) {
+              // Auto-advance to the next page of the assigned section!
+              currentPageNumber++;
+              loadAndRenderPage(currentPageNumber).then(() => {
+                playAyahByIndex(0);
+              });
+            } else {
+              stopAudio();
+              if (typeof Dialog !== 'undefined' && Dialog.showToast) {
+                Dialog.showToast('أتممت تلاوة المقطع المطلوب بنجاح! تقبل الله طاعتكم 🌿', 'success');
+              }
+            }
           }
+          return;
+        }
 
-          playBtn.addEventListener('click', async (e) => {
-            e.stopPropagation();
-            if (typeof HapticsService !== 'undefined') HapticsService.light();
+        // Real-time word highlighting inside the playing ayah
+        const words = pageContainer.querySelectorAll(`.quran-word[data-surah-number="${item.surahNumber}"][data-ayah-number="${item.ayahNumber}"]`);
+        if (words.length > 0 && item.endSec > item.startSec) {
+          const duration = item.endSec - item.startSec;
+          const elapsed = Math.max(0, currentTime - item.startSec);
+          const progress = Math.min(0.999, elapsed / duration);
+          const activeWordIndex = Math.min(words.length - 1, Math.floor(progress * words.length));
 
-            const surah = String(ayah.surah.number).padStart(3, '0');
-            const ayahNum = String(ayah.numberInSurah).padStart(3, '0');
-            const reciterFolder = 'Husary_64kbps';
-            const url = `https://everyayah.com/data/${reciterFolder}/${surah}${ayahNum}.mp3`;
-
-            // If clicking the currently playing ayah -> toggle pause
-            if (currentPlayBtn === playBtn && !audioPlayer.paused) {
-              audioPlayer.pause();
-              if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-                playBtn.replaceChildren(SVGUtils.createPlayIcon());
-              } else {
-                playBtn.textContent = '▶';
-              }
-              return;
+          words.forEach((wEl, idx) => {
+            if (idx === activeWordIndex) {
+              wEl.classList.add('reading-word-active');
+            } else {
+              wEl.classList.remove('reading-word-active');
             }
+          });
+        }
+      }
+    });
 
-            // Reset previous button
-            if (currentPlayBtn && currentPlayBtn !== playBtn) {
-              if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-                currentPlayBtn.replaceChildren(SVGUtils.createPlayIcon());
-              } else {
-                currentPlayBtn.textContent = '▶';
-              }
-            }
+    audioPlayer.addEventListener('ended', () => {
+      if (currentAyahPlaylistIndex >= 0) {
+        if (currentAyahPlaylistIndex + 1 < playlist.length) {
+          playAyahByIndex(currentAyahPlaylistIndex + 1);
+        } else if (isAutoSectionPlay && currentPageNumber < sectionEndPage) {
+          currentPageNumber++;
+          loadAndRenderPage(currentPageNumber).then(() => {
+            playAyahByIndex(0);
+          });
+        } else {
+          stopAudio();
+        }
+      }
+    });
 
-            currentPlayBtn = playBtn;
-            if (audioPlayer.src !== url) {
-              audioPlayer.src = url;
-            }
+    audioPlayer.addEventListener('error', (err) => {
+      console.error('Audio playback error:', err);
+      stopAudio();
+    });
 
-            try {
-              await audioPlayer.play();
-              if (typeof SVGUtils !== 'undefined' && SVGUtils.createPauseIcon) {
-                playBtn.replaceChildren(SVGUtils.createPauseIcon());
-              } else {
-                playBtn.textContent = '⏸';
-              }
-            } catch (err) {
-              console.error('Audio playback failed:', err);
-              if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-                playBtn.replaceChildren(SVGUtils.createPlayIcon());
-              } else {
-                playBtn.textContent = '▶';
-              }
-              currentPlayBtn = null;
+    // Double-click text to play specific ayah
+    const playAyahByCoordinates = (surahNumber, ayahNumber) => {
+      const idx = playlist.findIndex(p => p.surahNumber === surahNumber && p.ayahNumber === ayahNumber);
+      if (idx !== -1) {
+        playAyahByIndex(idx);
+      }
+    };
+
+    // Zoom buttons
+    zoomOutBtn.addEventListener('click', async () => {
+      if (currentFontSize > 14) {
+        currentFontSize -= 2;
+        await loadAndRenderPage(currentPageNumber);
+      }
+    });
+
+    zoomInBtn.addEventListener('click', async () => {
+      if (currentFontSize < 24) {
+        currentFontSize += 2;
+        await loadAndRenderPage(currentPageNumber);
+      }
+    });
+
+    // Play/Pause button
+    playAllBtn.addEventListener('click', async () => {
+      if (playlist.length === 0) return;
+      if (!audioPlayer.paused && currentAyahPlaylistIndex >= 0) {
+        audioPlayer.pause();
+        updatePlayAllBtn(false);
+      } else if (audioPlayer.paused && currentAyahPlaylistIndex >= 0 && playlist[currentAyahPlaylistIndex]) {
+        try {
+          await audioPlayer.play();
+          isAutoSectionPlay = true;
+          highlightAyahElements(playlist[currentAyahPlaylistIndex].surahNumber, playlist[currentAyahPlaylistIndex].ayahNumber);
+          updatePlayAllBtn(true);
+        } catch (_) {
+          playAyahByIndex(0);
+        }
+      } else {
+        playAyahByIndex(0);
+      }
+    });
+
+    // Page flipping navigation
+    const updateNavChevrons = () => {
+      const isFirst = currentPageNumber <= 1;
+      const isLast = currentPageNumber >= 604;
+      prevBtn.disabled = isFirst;
+      nextBtn.disabled = isLast;
+      bottomPrevBtn.disabled = isFirst;
+      bottomNextBtn.disabled = isLast;
+    };
+
+    const goNextPage = async () => {
+      if (currentPageNumber < 604) {
+        currentPageNumber++;
+        await loadAndRenderPage(currentPageNumber);
+      }
+    };
+
+    const goPrevPage = async () => {
+      if (currentPageNumber > 1) {
+        currentPageNumber--;
+        await loadAndRenderPage(currentPageNumber);
+      }
+    };
+
+    nextBtn.addEventListener('click', goNextPage);
+    prevBtn.addEventListener('click', goPrevPage);
+    bottomNextBtn.addEventListener('click', goNextPage);
+    bottomPrevBtn.addEventListener('click', goPrevPage);
+
+    // Close modal function
+    const closeModal = () => {
+      window.removeEventListener('keydown', handleKeydown);
+      window.removeEventListener('themechanged', onThemeChanged);
+      viewport.removeEventListener('touchstart', handleTouchStart);
+      viewport.removeEventListener('touchend', handleTouchEnd);
+      stopAudio();
+      modal.remove();
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+
+    // Keyboard navigation
+    const handleKeydown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      } else if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        if (playAllBtn) playAllBtn.click();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageDown') {
+        // In RTL Arabic Mushaf: ArrowLeft advances forward
+        e.preventDefault();
+        goNextPage();
+      } else if (e.key === 'ArrowRight' || e.key === 'PageUp') {
+        // In RTL Arabic Mushaf: ArrowRight goes back
+        e.preventDefault();
+        goPrevPage();
+      }
+    };
+    window.addEventListener('keydown', handleKeydown);
+
+    // Touch swipe navigation for mobile
+    let touchStartX = 0;
+    const handleTouchStart = (e) => {
+      if (e.touches && e.touches[0]) {
+        touchStartX = e.touches[0].clientX;
+      }
+    };
+    const handleTouchEnd = (e) => {
+      if (e.changedTouches && e.changedTouches[0]) {
+        const touchEndX = e.changedTouches[0].clientX;
+        const diffX = touchEndX - touchStartX;
+        if (diffX < -50) {
+          // Swiped left -> next page
+          goNextPage();
+        } else if (diffX > 50) {
+          // Swiped right -> prev page
+          goPrevPage();
+        }
+      }
+    };
+    viewport.addEventListener('touchstart', handleTouchStart, { passive: true });
+    viewport.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    // Main page render function
+    const loadAndRenderPage = async (pageNumber) => {
+      stopAudio();
+      updateNavChevrons();
+
+      pageContainer.innerHTML = `
+        <div style="padding: 3rem; text-align: center; color: var(--muted-fg); font-size: 1.1rem;">
+          <span style="display: inline-block; animation: spin 1s linear infinite;">⏳</span>
+          <p style="margin-top: 0.5rem;">جاري تحميل صفحة ${toArabicDigits(pageNumber)}...</p>
+        </div>
+      `;
+
+      try {
+        if (typeof MadinaLayout !== 'undefined') {
+          await MadinaLayout.setFontConfig(currentFontFamily, currentFontSize);
+          const pageData = await MadinaLayout.renderPageData(pageNumber);
+
+          // Update Top Bar titles
+          titleEl.textContent = `صفحة ${toArabicDigits(pageNumber)} • ${pageData.surahName} • الجزء ${toArabicDigits(pageData.juzNumber)}`;
+
+          // Build page DOM with word tokens and double-click to play
+          const pageDom = MadinaLayout.createPageDom(pageData, {
+            onAyahClick: (surahNumber, ayahNumber) => {
+              playAyahByCoordinates(surahNumber, ayahNumber);
+            },
+            onAyahDblClick: (surahNumber, ayahNumber) => {
+              playAyahByCoordinates(surahNumber, ayahNumber);
+            },
+            onAyahHover: (surahNumber, ayahNumber) => {
+              const fragments = pageDom.querySelectorAll(`.quran-part[data-surah-number="${surahNumber}"][data-ayah-number="${ayahNumber}"]`);
+              fragments.forEach(el => el.classList.add('is-hovered'));
+            },
+            onAyahUnhover: () => {
+              const fragments = pageDom.querySelectorAll('.quran-part.is-hovered');
+              fragments.forEach(el => el.classList.remove('is-hovered'));
             }
           });
 
-          ayahActionGroup.appendChild(playBtn);
-          currentBlock.appendChild(ayahActionGroup);
-          currentBlock.appendChild(document.createTextNode(' '));
-        });
+          // Immediately mount page DOM for instantaneous zero-latency display
+          pageContainer.replaceChildren(pageDom);
 
-        flushBlock();
+          if (typeof requestAnimationFrame !== 'undefined') {
+            requestAnimationFrame(() => {
+              MadinaLayout.measureAndJustifyLines(pageDom, pageData);
+            });
+          } else {
+            MadinaLayout.measureAndJustifyLines(pageDom, pageData);
+          }
 
-        // Page number footer
-        const pageFooter = document.createElement('div');
-        pageFooter.style.cssText = `
-          text-align: center;
-          margin-top: 1.5rem;
-          padding-top: 0.5rem;
-          border-top: 1px solid var(--border-color);
-          font-family: 'Amiri Quran', 'Amiri', serif;
-          font-size: 0.95rem;
-          color: var(--muted-fg);
-        `;
-        const displayPage = unitSize && parseFloat(unitSize) > 1
-          ? toArabicNumerals(unitNumber) + ' \u2013 ' + toArabicNumerals(Math.floor(unitNumber + parseFloat(unitSize) - 1))
-          : toArabicNumerals(unitNumber);
-        pageFooter.textContent = displayPage;
-        pageWrap.appendChild(pageFooter);
+          // Build audio playlist for this page in background without blocking rendering
+          (async () => {
+            try {
+              const pageAyahs = [];
+              const seen = new Set();
+              pageData.lines.forEach(line => {
+                (line.fragments || []).forEach(frag => {
+                  if (frag.ayahNumber > 0) {
+                    const key = `${frag.surahNumber}:${frag.ayahNumber}`;
+                    if (!seen.has(key)) {
+                      seen.add(key);
+                      pageAyahs.push({ surahNumber: frag.surahNumber, ayahNumber: frag.ayahNumber });
+                    }
+                  }
+                });
+              });
 
-        content.appendChild(pageWrap);
-        modal.appendChild(footer);
-      } else {
-        content.textContent = i18n.t('reading.error');
+              const config = (typeof Storage !== 'undefined' && Storage.getConfig)
+                ? await Storage.getConfig()
+                : null;
+              let reciterCode = config?.reciter || config?.audio_reciter || (typeof DEFAULT_CONFIG !== 'undefined' ? DEFAULT_CONFIG.RECITER : 'mahmoud-husary/r1');
+              if (reciterCode === 'ar.alafasy') {
+                reciterCode = 'mishary-alafasy/r1';
+              }
+
+              const uniqueSurahs = [...new Set(pageAyahs.map(a => a.surahNumber))];
+              const timingsMap = new Map();
+              await Promise.all(uniqueSurahs.map(async (surahNumber) => {
+                try {
+                  const timings = await QuranAPI.fetchAyahTimings(reciterCode, surahNumber);
+                  if (timings && Array.isArray(timings)) {
+                    const byAyah = {};
+                    timings.forEach(item => {
+                      if (Array.isArray(item) && item.length >= 3) {
+                        byAyah[item[0]] = [item[1], item[2]];
+                      }
+                    });
+                    timingsMap.set(surahNumber, byAyah);
+                  }
+                } catch (_) {}
+              }));
+
+              playlist = pageAyahs.map(ayahObj => {
+                const surahTimings = timingsMap.get(ayahObj.surahNumber);
+                let startSec = 0;
+                let endSec = 0;
+                if (surahTimings && surahTimings[ayahObj.ayahNumber]) {
+                  const [startMs, endMs] = surahTimings[ayahObj.ayahNumber];
+                  startSec = startMs / 1000;
+                  endSec = endMs / 1000;
+                }
+                return {
+                  surahNumber: ayahObj.surahNumber,
+                  ayahNumber: ayahObj.ayahNumber,
+                  audioUrl: QuranAPI.getSurahAudioUrl(reciterCode, ayahObj.surahNumber),
+                  startSec: startSec,
+                  endSec: endSec
+                };
+              });
+            } catch (playlistErr) {
+              console.warn('Audio playlist construction failed:', playlistErr);
+            }
+          })();
+
+          return;
+        }
+      } catch (err) {
+        console.warn('MadinaLayout render error, attempting fallback:', err);
       }
-    } catch (error) {
-      console.error('Error in reading modal:', error);
-      content.textContent = i18n.t('reading.error');
-    }
+
+      // Fallback if MadinaLayout offline database is unreachable
+      try {
+        const textData = await QuranAPI.fetchPageText(pageNumber);
+        if (textData && textData.data && textData.data.ayahs) {
+          pageContainer.replaceChildren();
+          const pageWrap = document.createElement('div');
+          pageWrap.style.cssText = 'font-family: "Amiri_Quran", serif; font-size: 1.25rem; line-height: 2.2; text-align: justify; color: var(--mushaf-text-color); padding: 1.5rem;';
+          textData.data.ayahs.forEach(ayah => {
+            const span = document.createElement('span');
+            span.className = 'quran-part';
+            span.textContent = ayah.text + ' ';
+            pageWrap.appendChild(span);
+          });
+          pageContainer.appendChild(pageWrap);
+        } else {
+          pageContainer.textContent = (typeof i18n !== 'undefined' && i18n.t('reading.error')) || 'تعذر تحميل الصفحة. يرجى التحقق من الاتصال بالإنترنت.';
+        }
+      } catch (e) {
+        pageContainer.textContent = (typeof i18n !== 'undefined' && i18n.t('reading.error')) || 'تعذر تحميل الصفحة. يرجى التحقق من الاتصال بالإنترنت.';
+      }
+    };
+
+    // Load initial starting page of the assigned section
+    await loadAndRenderPage(currentPageNumber);
   },
 
-  // Create a 365-day activity heatmap (Consistency Map)
+    // Create a 365-day activity heatmap (Consistency Map)
   createConsistencyMap(items) {
     const container = document.createElement('div');
     container.className = 'consistency-map';

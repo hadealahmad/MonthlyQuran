@@ -35,7 +35,10 @@
     "storage",
     "alarms",
     "notifications",
-    "https://api.alquran.cloud/*"
+    "https://api.alquran.cloud/*",
+    "https://api.mp3quran.net/*",
+    "https://api-staging.mp3quran.net/*",
+    "https://cdn.mp3quran.net/*"
   ],
   "background": {
     "scripts": [

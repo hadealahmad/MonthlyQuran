@@ -12,8 +12,23 @@ const DEFAULT_CONFIG = {
   LANGUAGE: 'ar',
   PROGRESSION_NAME: '',
   ENABLE_HAPTICS: true,
-  ENABLE_TRANSITIONS: true
+  ENABLE_TRANSITIONS: true,
+  RECITER: 'mahmoud-husary/r1'
 };
+
+/**
+ * Supported Quran reciters from MP3Quran API
+ */
+const RECITERS = [
+  { code: 'mahmoud-husary/r1', name_ar: 'محمود خليل الحصري (مرتل)', name_en: 'Mahmoud Khalil Al-Husary (Murattal)' },
+  { code: 'muhammad-minshawi/r1', name_ar: 'محمد صديق المنشاوي (مرتل)', name_en: 'Muhammad Siddiq Al-Minshawi (Murattal)' },
+  { code: 'mishary-alafasy/r1', name_ar: 'مشاري راشد العفاسي', name_en: 'Mishari Rashid Al-Afasy' },
+  { code: 'abdulbasit-abdulsamad/r2', name_ar: 'عبدالباسط عبدالصمد (مرتل)', name_en: 'Abdulbasit Abdulsamad (Murattal)' },
+  { code: 'saad-ghamdi/r1', name_ar: 'سعد الغامدي', name_en: 'Saad Al-Ghamdi' },
+  { code: 'ali-hudhaifi/r1', name_ar: 'علي بن عبدالرحمن الحذيفي', name_en: 'Ali Al-Hudhaifi' },
+  { code: 'saud-shuraim/r1', name_ar: 'سعود الشريم', name_en: 'Saud Al-Shuraim' },
+  { code: 'abubakr-shatri/r1', name_ar: 'شيخ أبو بكر الشاطري', name_en: 'Abu Bakr Al-Shatri' }
+];
 
 /**
  * Task priority levels
@@ -39,10 +54,12 @@ const TIME_OF_DAY = {
  */
 const UNIT_TYPES = {
   PAGE: 'page',
-  VERSE: 'verse',
+  AYAH: 'ayah',
   HIZB: 'hizb',
-  QUARTER_HIZB: 'quarter_hizb',
-  JUZ: 'juz'
+  RUBU_AL_HIZB: 'rubu_al_hizb',
+  JUZ: 'juz',
+  VERSE: 'ayah', // terminology: ignore
+  QUARTER_HIZB: 'rubu_al_hizb' // terminology: ignore
 };
 
 /**
@@ -121,6 +138,7 @@ const BACKLOG_STATION_PRIORITY = { 3: 1, 4: 2, 5: 3, 6: 4, 7: 5 };
 
 // Expose to window for use in other modules
 window.DEFAULT_CONFIG = DEFAULT_CONFIG;
+window.RECITERS = RECITERS;
 window.PRIORITY = PRIORITY;
 window.TIME_OF_DAY = TIME_OF_DAY;
 window.UNIT_TYPES = UNIT_TYPES;

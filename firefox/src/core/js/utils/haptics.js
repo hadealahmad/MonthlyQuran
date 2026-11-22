@@ -29,6 +29,22 @@ const HapticsService = {
     return hasCapacitorHaptics || hasVibrationApi;
   },
 
+  _canWebVibrate() {
+    if (!this.hasWebVibrate || typeof navigator === 'undefined' || !navigator.vibrate) return false;
+    // Check if user activation is supported and active to avoid browser interventions
+    if (typeof navigator.userActivation !== 'undefined' && !navigator.userActivation.hasBeenActive) {
+      return false;
+    }
+    return true;
+  },
+
+  _webVibrate(pattern) {
+    if (!this._canWebVibrate()) return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (_) {}
+  },
+
   // Web Vibration API patterns (in milliseconds)
   PATTERNS: {
     SUCCESS: [50, 50, 50],
@@ -46,8 +62,8 @@ const HapticsService = {
 
     if (this.hasNativeHaptics && window.Capacitor.Plugins.Haptics) {
       await window.Capacitor.Plugins.Haptics.notification({ type: 'SUCCESS' }).catch(() => {});
-    } else if (this.hasWebVibrate && navigator.vibrate) {
-      navigator.vibrate(this.PATTERNS.SUCCESS);
+    } else {
+      this._webVibrate(this.PATTERNS.SUCCESS);
     }
   },
 
@@ -56,8 +72,8 @@ const HapticsService = {
 
     if (this.hasNativeHaptics && window.Capacitor.Plugins.Haptics) {
       await window.Capacitor.Plugins.Haptics.notification({ type: 'WARNING' }).catch(() => {});
-    } else if (this.hasWebVibrate && navigator.vibrate) {
-      navigator.vibrate(this.PATTERNS.WARNING);
+    } else {
+      this._webVibrate(this.PATTERNS.WARNING);
     }
   },
 
@@ -66,8 +82,8 @@ const HapticsService = {
 
     if (this.hasNativeHaptics && window.Capacitor.Plugins.Haptics) {
       await window.Capacitor.Plugins.Haptics.notification({ type: 'ERROR' }).catch(() => {});
-    } else if (this.hasWebVibrate && navigator.vibrate) {
-      navigator.vibrate(this.PATTERNS.ERROR);
+    } else {
+      this._webVibrate(this.PATTERNS.ERROR);
     }
   },
 
@@ -76,8 +92,8 @@ const HapticsService = {
 
     if (this.hasNativeHaptics && window.Capacitor.Plugins.Haptics) {
       await window.Capacitor.Plugins.Haptics.selectionStart().catch(() => {});
-    } else if (this.hasWebVibrate && navigator.vibrate) {
-      navigator.vibrate(this.PATTERNS.SELECTION);
+    } else {
+      this._webVibrate(this.PATTERNS.SELECTION);
     }
   },
 
@@ -86,8 +102,8 @@ const HapticsService = {
 
     if (this.hasNativeHaptics && window.Capacitor.Plugins.Haptics) {
       await window.Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' }).catch(() => {});
-    } else if (this.hasWebVibrate && navigator.vibrate) {
-      navigator.vibrate(this.PATTERNS.LIGHT);
+    } else {
+      this._webVibrate(this.PATTERNS.LIGHT);
     }
   },
 
@@ -96,8 +112,8 @@ const HapticsService = {
 
     if (this.hasNativeHaptics && window.Capacitor.Plugins.Haptics) {
       await window.Capacitor.Plugins.Haptics.impact({ style: 'MEDIUM' }).catch(() => {});
-    } else if (this.hasWebVibrate && navigator.vibrate) {
-      navigator.vibrate(this.PATTERNS.MEDIUM);
+    } else {
+      this._webVibrate(this.PATTERNS.MEDIUM);
     }
   },
 
@@ -106,8 +122,8 @@ const HapticsService = {
 
     if (this.hasNativeHaptics && window.Capacitor.Plugins.Haptics) {
       await window.Capacitor.Plugins.Haptics.impact({ style: 'HEAVY' }).catch(() => {});
-    } else if (this.hasWebVibrate && navigator.vibrate) {
-      navigator.vibrate(this.PATTERNS.HEAVY);
+    } else {
+      this._webVibrate(this.PATTERNS.HEAVY);
     }
   }
 };

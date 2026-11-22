@@ -1,3 +1,5 @@
+@import url('madina-mushaf.css');
+
 /* shadcn-inspired Component Styles */
 
 /* Buttons - shadcn style */
@@ -171,6 +173,21 @@
   justify-content: center;
 }
 
+.dialog-close-btn {
+  position: absolute;
+  top: 0.875rem;
+  inset-inline-end: 0.875rem;
+  width: 2rem;
+  height: 2rem;
+  color: var(--muted-fg);
+  z-index: 2;
+}
+
+.dialog-close-btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
 /* Cards */
 .card {
   border-radius: var(--radius);
@@ -225,7 +242,7 @@
 
 /* Form Groups */
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .form-group label {
@@ -314,18 +331,13 @@
   appearance: textfield;
 }
 
-/* RTL Support for number input */
-[dir="rtl"] .number-input-group {
-  flex-direction: row-reverse;
-}
-
-/* Checkbox */
+/* Checkbox - Mobile-friendly touch target aligned with icon buttons */
 .checkbox {
-  width: 1.25rem;
-  height: 1.25rem;
-  min-width: 1.25rem;
-  min-height: 1.25rem;
-  border-radius: calc(var(--radius) - 4px);
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  border-radius: calc(var(--radius) - 2px);
   border: 2px solid var(--border-color);
   background-color: var(--bg);
   cursor: pointer;
@@ -351,8 +363,8 @@
 }
 
 .checkbox svg {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1.125rem;
+  height: 1.125rem;
   pointer-events: none;
 }
 
@@ -474,10 +486,10 @@
 
 .schedule-item-meta {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
   min-width: 0;
-  flex: 1;
 }
 
 .schedule-item-station {
@@ -537,23 +549,13 @@
   background-color: hsl(38, 100%, 97%);
   border: 1px solid hsl(38, 90%, 70%);
   border-radius: var(--radius);
-  border-left: 4px solid hsl(38, 95%, 55%);
+  border-inline-start: 4px solid hsl(38, 95%, 55%);
 }
 
 [data-theme="dark"] .backlog-banner {
   background-color: hsl(38, 30%, 15%);
   border-color: hsl(38, 60%, 35%);
-  border-left-color: hsl(38, 95%, 55%);
-}
-
-[dir="rtl"] .backlog-banner {
-  border-left: 1px solid hsl(38, 90%, 70%);
-  border-right: 4px solid hsl(38, 95%, 55%);
-}
-
-[dir="rtl"][data-theme="dark"] .backlog-banner {
-  border-left-color: hsl(38, 60%, 35%);
-  border-right-color: hsl(38, 95%, 55%);
+  border-inline-start-color: hsl(38, 95%, 55%);
 }
 
 .backlog-banner-title {
@@ -607,6 +609,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .schedule-item-delete {
@@ -698,11 +701,11 @@
   outline-offset: 2px;
 }
 
-/* Setup Toggles */
+/* Setup Toggles & Segmented Controls (shadcn TabsList style) */
 .setup-toggles {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
   margin-bottom: 1.5rem;
 }
 
@@ -716,16 +719,15 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 0.5rem;
   color: var(--fg);
 }
 
-
-
 .toggle-options {
   display: flex;
-  gap: 0.5rem;
+  width: 100%;
+  gap: 0.25rem;
   background-color: var(--muted-bg);
   border-radius: var(--radius);
   padding: 0.25rem;
@@ -734,7 +736,7 @@
 
 .toggle-option {
   flex: 1;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.625rem;
   border: none;
   background: transparent;
   color: var(--muted-fg);
@@ -744,7 +746,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: 'IBM Plex Sans Arabic', sans-serif;
-  height: 2.5rem;
+  height: 2.375rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -769,15 +771,30 @@
   z-index: 1;
 }
 
-/* Unit size: horizontal scroll on small screens */
-.unit-size-options {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  flex-wrap: nowrap;
+/* Unit type selector (5 options: Page, Ayah, Quarter, Hizb, Juz): clean 5-column segmented bar */
+.unit-type-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
 }
+
+.unit-type-options .toggle-option {
+  padding: 0.5rem 0.25rem;
+  font-size: 0.8125rem;
+}
+
+/* Unit size selector (8 presets: 0.5 to 3.5 + Custom): clean 4x2 grid without horizontal scrollbar */
+.unit-size-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+  overflow: visible;
+}
+
 .unit-size-options .toggle-option {
-  flex: 0 1 auto;
-  min-width: 2.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.8125rem;
 }
 
 /* Custom unit size input as sub-control (indent + subtle background) */
@@ -788,32 +805,6 @@
   background-color: var(--muted-bg);
   border-radius: var(--radius);
   border: 1px solid var(--border-color);
-}
-
-/* RTL Support for toggles */
-[dir="rtl"] .toggle-options {
-  flex-direction: row-reverse;
-}
-
-/* Responsive grid for unit-type plan selector (5 buttons) — only for setup-unit-type, not language/theme */
-.toggle-options:not(#setup-language-toggle):not(#setup-theme-toggle):not(#settings-language-toggle):not(#settings-theme-toggle):not(#settings-haptics-toggle) {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-
-/* Juz button spans full width when it wraps to its own row */
-.toggle-options button[data-value="juz"] {
-  grid-column: 1 / -1;
-  width: 100%;
-}
-
-/* Force flex layout for language and theme switches only */
-#setup-language-toggle,
-#setup-theme-toggle,
-#settings-language-toggle,
-#settings-theme-toggle,
-#settings-haptics-toggle {
-  display: flex;
 }
 
 /* Quick Stats */
@@ -861,12 +852,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .timeline-item-title {
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0;
   color: var(--fg);
   font-family: 'IBM Plex Sans Arabic', sans-serif;
@@ -875,13 +866,15 @@
 .timeline-item-stations {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.1875rem;
   margin-top: 0.75rem;
+  width: 100%;
 }
 
 .station-indicator {
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -893,6 +886,7 @@
   color: var(--muted-fg);
   transition: all 0.2s;
   position: relative;
+  cursor: pointer;
 }
 
 .station-indicator.completed {
@@ -903,18 +897,14 @@
 
 .station-indicator.current {
   border-color: var(--primary-bg);
-  border-width: 3px;
+  border-width: 2.5px;
   background-color: var(--accent-bg);
   color: var(--fg);
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .station-indicator.upcoming {
   opacity: 0.5;
-}
-
-.station-indicator {
-  cursor: pointer;
 }
 
 .station-indicator:hover {
@@ -979,8 +969,10 @@
 
 .station-progress-line {
   flex: 1;
+  min-width: 6px;
   height: 2px;
   background-color: var(--border-color);
+  border-radius: 1px;
   position: relative;
 }
 
@@ -992,18 +984,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   font-size: 0.75rem;
   color: var(--muted-fg);
-}
-
-/* RTL Support for new components */
-[dir="rtl"] .schedule-item-left {
-  flex-direction: row-reverse;
-}
-
-[dir="rtl"] .timeline-item-header {
-  flex-direction: row-reverse;
 }
 
 /* Credits View Styles */
@@ -1221,4 +1204,79 @@
     grid-template-rows: auto repeat(7, 10px);
     gap: 2px;
   }
+}
+
+/* Date Context Banner */
+.date-context-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background-color: var(--secondary-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.date-context-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.date-context-info svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--primary-bg);
+  flex-shrink: 0;
+}
+
+.date-context-return-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Reader Continuous Audio and Active Ayah Highlighting */
+.playing-ayah {
+  background-color: hsl(var(--primary) / 0.14) !important;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.reading-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Station Badge with Spaced Repetition Helper Pill */
+.station-badge-with-helper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: hsl(var(--primary) / 0.08);
+  color: var(--primary);
+  border: 1px solid hsl(var(--primary) / 0.2);
+  border-radius: 9999px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: help;
+  transition: all 0.2s ease;
+}
+
+.station-badge-with-helper:hover {
+  background-color: hsl(var(--primary) / 0.14);
+  border-color: hsl(var(--primary) / 0.35);
 }

@@ -1,4 +1,4 @@
-/* Theme Variables - Light and Dark Mode */
+/* Theme Variables - Light, Dark, and Sepia Modes */
 
 :root {
   /* Light Mode Colors */
@@ -59,6 +59,35 @@
   --heatmap-level-3: 142 71% 45%;
 }
 
+[data-theme="sepia"] {
+  /* Warm Sepia Mode Colors */
+  --background: 38 45% 94%;
+  --foreground: 28 35% 15%;
+  --card: 38 40% 96%;
+  --card-foreground: 28 35% 15%;
+  --popover: 38 40% 96%;
+  --popover-foreground: 28 35% 15%;
+  --primary: 32 60% 25%;
+  --primary-foreground: 38 45% 96%;
+  --secondary: 35 25% 88%;
+  --secondary-foreground: 28 35% 15%;
+  --muted: 35 25% 88%;
+  --muted-foreground: 28 15% 45%;
+  --accent: 35 30% 86%;
+  --accent-foreground: 28 35% 15%;
+  --destructive: 0 65% 45%;
+  --destructive-foreground: 38 45% 98%;
+  --success: 142 55% 35%;
+  --success-foreground: 38 45% 98%;
+  --border: 35 20% 82%;
+  --input: 35 20% 82%;
+  --ring: 32 60% 25%;
+  --heatmap-empty: 35 25% 88%;
+  --heatmap-level-1: 142 35% 70%;
+  --heatmap-level-2: 142 45% 50%;
+  --heatmap-level-3: 142 55% 35%;
+}
+
 /* Helper functions for HSL colors */
 :root {
   --bg: hsl(var(--background));
@@ -83,4 +112,3 @@
   --input-border: hsl(var(--input));
   --ring-color: hsl(var(--ring));
 }
-

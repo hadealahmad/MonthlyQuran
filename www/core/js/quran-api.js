@@ -1,8 +1,144 @@
 // Quran API Integration Module
 
+/**
+ * Offline Cache for Quran Pages, Surahs, and Ayah Timings
+ * Uses IndexedDB when available with automatic fallback to StorageAdapter / localStorage
+ */
+const PageTextCache = {
+  DB_NAME: 'MonthlyQuranReaderCache',
+  STORE_NAME: 'pages_cache',
+  _dbPromise: null,
+
+  _getDB() {
+    if (this._dbPromise) return this._dbPromise;
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    this._dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(this.DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(this.STORE_NAME)) {
+            db.createObjectStore(this.STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+    return this._dbPromise;
+  },
+
+  async get(key) {
+    try {
+      const db = await this._getDB();
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.STORE_NAME, 'readonly');
+            const store = tx.objectStore(this.STORE_NAME);
+            const req = store.get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+    } catch (e) {}
+
+    try {
+      if (typeof StorageAdapter !== 'undefined') {
+        const raw = await StorageAdapter.get(`mq_cache_${key}`);
+        return raw ? JSON.parse(raw) : null;
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  },
+
+  async set(key, val) {
+    try {
+      const db = await this._getDB();
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(this.STORE_NAME, 'readwrite');
+            const store = tx.objectStore(this.STORE_NAME);
+            const req = store.put(val, key);
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+    } catch (e) {}
+
+    try {
+      if (typeof StorageAdapter !== 'undefined') {
+        await StorageAdapter.set(`mq_cache_${key}`, JSON.stringify(val));
+        return true;
+      }
+    } catch (e) {
+      return false;
+    }
+    return false;
+  }
+};
+
 const QuranAPI = {
   API_BASE_URL: 'https://api.alquran.cloud/v1',
+  // Keep staging base: production api.mp3quran.net/v4 returns HTTP 404 for ayah-timings endpoints.
+  MP3QURAN_API_BASE: 'https://api-staging.mp3quran.net/v4',
+  MP3QURAN_CDN_BASE: 'https://cdn.mp3quran.net/audio',
   STORAGE_KEY: 'quran_surah_metadata',
+  cache: PageTextCache,
+
+  /**
+   * Get audio URL for a surah from MP3Quran CDN
+   * @param {string} reciterCode - Reciter code, e.g. 'mahmoud-husary/r1'
+   * @param {number} surahNumber - Surah number (1-114)
+   * @returns {string} Audio stream URL
+   */
+  getSurahAudioUrl(reciterCode = 'mahmoud-husary/r1', surahNumber = 1) {
+    const surahStr = String(surahNumber).padStart(3, '0');
+    return `${this.MP3QURAN_CDN_BASE}/${reciterCode}/${surahStr}.mp3`;
+  },
+
+  /**
+   * Fetch ayah timings for a surah from MP3Quran API
+   * @param {string} reciterCode - Reciter code
+   * @param {number} surahNumber - Surah number
+   * @returns {Promise<Array<[number, number, number]>|null>} Array of [ayahNumber, start_ms, end_ms]
+   */
+  async fetchAyahTimings(reciterCode = 'mahmoud-husary/r1', surahNumber = 1) {
+    const cacheKey = `timings_${reciterCode}_${surahNumber}`;
+    const cached = await PageTextCache.get(cacheKey);
+    if (cached && Array.isArray(cached)) {
+      return cached;
+    }
+
+    if (!navigator.onLine) {
+      return null;
+    }
+
+    try {
+      const url = `${this.MP3QURAN_API_BASE}/recitations/${reciterCode}/surahs/${surahNumber}/ayah-timings`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (json && json.data && Array.isArray(json.data.ayahs)) {
+        await PageTextCache.set(cacheKey, json.data.ayahs);
+        return json.data.ayahs;
+      }
+    } catch (e) {
+      if (typeof Logger !== 'undefined') Logger.warn('Could not fetch ayah timings:', e);
+    }
+    return null;
+  },
 
   /**
    * Fetch surah metadata from API or storage
@@ -43,7 +179,7 @@ const QuranAPI = {
           Logger.info('API response structure:', {
             hasData: !!data.data,
             hasSurahs: !!data.data.surahs,
-            surahsType: typeof data.data.surahs,
+            surahsDataType: typeof data.data.surahs,
             isArray: Array.isArray(data.data.surahs),
             sampleKeys: data.data.surahs ? Object.keys(data.data.surahs).slice(0, 5) : []
           });
@@ -267,8 +403,14 @@ const QuranAPI = {
    * @returns {Promise<Object|null>} Surah text data or null
    */
   async fetchSurahText(surahNumber, edition = 'quran-uthmani') {
+    const cacheKey = `surah_${surahNumber}_${edition}`;
+    const cached = await PageTextCache.get(cacheKey);
+    if (cached && cached.data && cached.data.ayahs) {
+      return cached;
+    }
+
     if (!navigator.onLine) {
-      Logger.warn('Offline: Cannot fetch surah text');
+      if (typeof Logger !== 'undefined') Logger.warn(`Offline: Cannot fetch surah text for ${surahNumber}`);
       return null;
     }
 
@@ -278,9 +420,12 @@ const QuranAPI = {
         throw new Error(`API response not ok: ${response.status}`);
       }
       const data = await response.json();
+      if (data && data.data && data.data.ayahs) {
+        await PageTextCache.set(cacheKey, data);
+      }
       return data;
     } catch (error) {
-      Logger.error('Error fetching surah text:', error);
+      if (typeof Logger !== 'undefined') Logger.error('Error fetching surah text:', error);
       return null;
     }
   },
@@ -292,25 +437,35 @@ const QuranAPI = {
    * @returns {Promise<Object|null>} Page text data or null
    */
   async fetchPageText(pageNumber, edition = 'quran-uthmani') {
-    if (!navigator.onLine) {
-      Logger.warn('Offline: Cannot fetch page text');
-      return null;
-    }
-
     // Handle fractional pages (e.g., 3.5 = half of page 3 + half of page 4)
     if (pageNumber % 1 !== 0) {
       return await this.fetchFractionalPageText(pageNumber, edition);
     }
 
+    const pageInt = Math.floor(pageNumber);
+    const cacheKey = `page_${pageInt}_${edition}`;
+    const cached = await PageTextCache.get(cacheKey);
+    if (cached && cached.data && cached.data.ayahs) {
+      return cached;
+    }
+
+    if (!navigator.onLine) {
+      if (typeof Logger !== 'undefined') Logger.warn(`Offline: Cannot fetch page text for page ${pageInt}`);
+      return null;
+    }
+
     try {
-      const response = await fetch(`${this.API_BASE_URL}/page/${Math.floor(pageNumber)}/${edition}`);
+      const response = await fetch(`${this.API_BASE_URL}/page/${pageInt}/${edition}`);
       if (!response.ok) {
         throw new Error(`API response not ok: ${response.status}`);
       }
       const data = await response.json();
+      if (data && data.data && data.data.ayahs) {
+        await PageTextCache.set(cacheKey, data);
+      }
       return data;
     } catch (error) {
-      Logger.error('Error fetching page text:', error);
+      if (typeof Logger !== 'undefined') Logger.error('Error fetching page text:', error);
       return null;
     }
   },
@@ -338,7 +493,7 @@ const QuranAPI = {
     ]);
 
     if (!page1Data || !page2Data) {
-      Logger.error('Error fetching fractional page text: one or both pages failed');
+      if (typeof Logger !== 'undefined') Logger.error('Error fetching fractional page text: one or both pages failed');
       return page1Data || page2Data; // Return whichever succeeded, or null
     }
 
@@ -377,11 +532,6 @@ const QuranAPI = {
    * @returns {Promise<Object|null>} Combined page text data or null
    */
   async fetchPageRange(startPage, endPage, edition = 'quran-uthmani') {
-    if (!navigator.onLine) {
-      Logger.warn('Offline: Cannot fetch page range');
-      return null;
-    }
-
     const combinedAyahs = [];
     let templateData = null;
 
@@ -458,4 +608,3 @@ const QuranAPI = {
     return surah.name || surah.englishName || `Surah ${surah.number}`;
   }
 };
-

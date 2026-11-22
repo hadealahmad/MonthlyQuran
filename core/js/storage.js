@@ -32,6 +32,7 @@ const Storage = {
         unit_size: config.unit_type === 'page' && config.unit_size != null ? config.unit_size : null,
         enable_haptics: config.enable_haptics !== undefined ? config.enable_haptics : DEFAULT_CONFIG.ENABLE_HAPTICS,
         enable_transitions: config.enable_transitions !== undefined ? config.enable_transitions : DEFAULT_CONFIG.ENABLE_TRANSITIONS,
+        reciter: config.reciter || (typeof DEFAULT_CONFIG !== 'undefined' ? DEFAULT_CONFIG.RECITER : 'mahmoud-husary/r1'),
         updated_at: new Date().toISOString()
       };
       await StorageAdapter.set(STORAGE_KEYS.CONFIG, JSON.stringify(configData));
@@ -51,7 +52,18 @@ const Storage = {
       const configStr = await StorageAdapter.get(STORAGE_KEYS.CONFIG);
       if (!configStr) return null;
       const config = JSON.parse(configStr);
-      return (config && typeof config === 'object') ? config : null;
+      if (config && typeof config === 'object') {
+        if (config.unit_type === 'verse') config.unit_type = 'ayah'; // terminology: ignore
+        if (config.unit_type === 'quarter_hizb') config.unit_type = 'rubu_al_hizb'; // terminology: ignore
+        if (config.reciter === 'ar.alafasy') {
+          config.reciter = 'mishary-alafasy/r1';
+        }
+        if (!config.reciter) {
+          config.reciter = (typeof DEFAULT_CONFIG !== 'undefined' && DEFAULT_CONFIG.RECITER) || 'mahmoud-husary/r1';
+        }
+        return config;
+      }
+      return null;
     } catch (error) {
       Logger.error('Error getting config:', error);
       return null;
@@ -529,3 +541,7 @@ const Storage = {
     }
   }
 };
+if (typeof window !== "undefined") {
+  window.Storage = Storage;
+  window.STORAGE_KEYS = STORAGE_KEYS;
+}

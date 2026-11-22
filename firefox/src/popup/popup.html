@@ -15,6 +15,7 @@
 
     <!-- Core Stylesheets (from shared source) -->
     <link rel="stylesheet" href="../core/css/themes.css">
+    <link rel="stylesheet" href="../core/css/madina-mushaf.css">
     <link rel="stylesheet" href="../core/css/components.css">
     <link rel="stylesheet" href="../core/css/styles.css">
     <link rel="stylesheet" href="../core/css/navigation.css">
@@ -48,8 +49,8 @@
                                         aria-label="Unit Type">
                                         <button type="button" class="toggle-option" data-value="page"
                                             data-i18n="units.page">Page</button>
-                                        <button type="button" class="toggle-option" data-value="verse"
-                                            data-i18n="units.verse">Ayah</button>
+                                        <button type="button" class="toggle-option" data-value="ayah"
+                                            data-i18n="units.ayah">Ayah</button>
                                         <button type="button" class="toggle-option" data-value="hizb"
                                             data-i18n="units.hizb">Hizb</button>
                                         <button type="button" class="toggle-option" data-value="juz"
@@ -292,6 +293,20 @@
                                 <input type="time" id="settings-evening-hour" class="input" required>
                             </div>
 
+                            <div class="form-group">
+                                <label for="settings-reciter" data-i18n="settings.reciter">Audio Reciter</label>
+                                <select id="settings-reciter" class="input">
+                                    <option value="mahmoud-husary/r1">Mahmoud Khalil Al-Husary (محمود خليل الحصري)</option>
+                                    <option value="mohamed-siddiq-minshawi/r1">Mohamed Siddiq Al-Minshawi (محمد صديق المنشاوي)</option>
+                                    <option value="mishari-al-afasy/r1">Mishary Rashid Al-Afasy (مشاري راشد العفاسي)</option>
+                                    <option value="abdulbasit-abdulsamad/r1">Abdulbasit Abdulsamad (عبد الباسط عبد الصمد)</option>
+                                    <option value="saad-al-ghamdi/r1">Saad Al-Ghamdi (سعد الغامدي)</option>
+                                    <option value="ali-al-hudhaifi/r1">Ali Al-Hudhaifi (علي بن عبد الرحمن الحذيفي)</option>
+                                    <option value="saud-al-shuraim/r1">Saud Al-Shuraim (سعود الشريم)</option>
+                                    <option value="abu-bakr-al-shatri/r1">Abu Bakr Al-Shatri (أبو بكر الشاطري)</option>
+                                </select>
+                            </div>
+
                             <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem;">
                                 <button type="button" id="settings-export-btn" class="btn btn-outline btn-full"
                                     data-i18n="settings.exportData">Export Data</button>
@@ -342,6 +357,16 @@
                             <div class="credits-section">
                                 <h3 data-i18n="credits.methodologyTitle">The Methodology</h3>
                                 <p class="credits-text" data-i18n="credits.methodologyDescription"></p>
+                            </div>
+
+                            
+                            <div class="credits-section">
+                                <h3 data-i18n="credits.audioTitle">Quran Audio & Ayah Timings</h3>
+                                <p class="credits-text">
+                                    <span data-i18n="credits.audioDescription">Audio recitations and precise ayah timestamps are provided by MP3Quran.net (API v4).</span>
+                                    <br>
+                                    <a href="https://mp3quran.net" target="_blank" rel="noopener noreferrer" class="credits-link">MP3Quran.net</a>
+                                </p>
                             </div>
 
                             <div class="credits-section">
@@ -423,6 +448,7 @@
     <script src="../core/js/storage.js"></script>
     <script src="../core/js/backlog.js"></script>
     <script src="../core/js/quran-api.js"></script>
+    <script src="../core/js/madina-layout.js"></script>
     <script src="../core/js/algorithm.js"></script>
     <script src="../core/js/i18n.js"></script>
     <script src="../core/js/theme.js"></script>

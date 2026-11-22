@@ -88,23 +88,29 @@ Full structure map: [docs/README.md](docs/README.md).
 
 ## Features
 
-- **7-station spaced repetition algorithm**
+- **7-station spaced repetition algorithm** with explanatory helper badges and intervals (`0d AM`, `0d PM`, `+1d`, `+4d`, `+11d`, `+25d`, `+55d`).
+- **In-App Quran Reader & Audio Player**: Synchronized recitation playback powered by MP3Quran.net (API v4) with millisecond ayah timing highlighting.
+- **Audio Reciter Selection in Settings**: Choose from curated renowned reciters (Al-Husary, Al-Minshawi, Al-Afasy, Abdulbasit, Al-Ghamdi, Al-Hudhaifi, Al-Shuraim, Al-Shatri).
+- **Offline Reading Text Cache**: Automatic IndexedDB and Storage caching ensures previously loaded Quran pages remain fully accessible offline.
+- **Desktop & Web Keyboard Shortcuts**:
+  - `1-5`: Switch tabs (Today, Progress, Calendar, Settings, Credits).
+  - `T`: Quick jump back to Today view.
+  - `Space`: Toggle audio playback in reader modal.
+  - `Esc`: Close any active modal.
+  - `Arrow Keys`: Navigate forward/backward between ayahs.
 - **Cross-Platform**: Seamless experience on Mobile, Web, and Desktop.
 - **Offline First**: Works fully offline via Service Workers and Local Storage.
 - **Cloud-Free**: Your data stays on your device (LocalStorage / Chrome Storage).
-- **Native Android Feel**: Hardware back button support and native notifications.
-- **Quran API Integration**: Fetches metadata for intuitive setup.
-- **Data Export/Import**: JSON-based backup system.
+- **Native Android Feel**: Hardware back button support, device vibration (haptics), and native reminders.
+- **Data Export/Import**: JSON-based backup and cross-device migration.
 
-## Algorithm Credits
+## Credits & Attributions
 
-This application implements the **7-Station Spaced Repetition Algorithm** for Quran memorization, developed by **Dr. Wafaa Orabi** (د. وفاء عرابي).
-
-The algorithm is based on scientific principles of memory retention, specifically the **Forgetting Curve** discovered by Hermann Ebbinghaus. Instead of mass repetition (cramming), the system uses spaced repetition at calculated intervals to move content from short-term to long-term memory through 7 review stations over approximately one month.
-
-Each station represents a calculated timing for repetition to enhance permanent memorization: repeating the text several hours after the initial memorization, then reviews after days and weeks. This transfers information from short-term to long-term memory, utilizing the forgetting curve and effective repetitive learning techniques.
-
-📞 **Contact**: [Dr. Wafaa Orabi's Telegram Channel](https://t.me/wafaa_oraby_coach)
+- **Algorithm**: The **7-Station Spaced Repetition Algorithm** for Quran memorization was developed by **Dr. Wafaa Orabi** (د. وفاء عرابي).
+  The algorithm is based on scientific principles of memory retention, specifically the **Forgetting Curve** discovered by Hermann Ebbinghaus. Spaced reviews over 7 calculated stations transfer newly memorized portions from short-term to long-term memory over approximately two months.
+  📞 **Contact**: [Dr. Wafaa Orabi's Telegram Channel](https://t.me/wafaa_oraby_coach)
+- **Audio Recitations & Timings**: Provided by [MP3Quran.net](https://mp3quran.net) via their [API v4](https://docs-staging.mp3quran.net/#description/introduction).
+- **Quran Text**: Provided via [Alquran Cloud](https://alquran.cloud/api).
 
 ## Documentation
 

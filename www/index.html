@@ -19,6 +19,7 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="core/css/themes.css">
+    <link rel="stylesheet" href="core/css/madina-mushaf.css">
     <link rel="stylesheet" href="core/css/components.css">
     <link rel="stylesheet" href="core/css/styles.css">
     <link rel="stylesheet" href="core/css/navigation.css">
@@ -48,14 +49,15 @@
 
                             <div class="setup-toggles">
                                 <div class="setup-toggle-group">
-                                    <div class="toggle-options" id="unit-type-toggle" role="group"
+                                    <label data-i18n="setup.unitType">Unit Type</label>
+                                    <div class="toggle-options unit-type-options" id="unit-type-toggle" role="group"
                                         aria-label="Unit Type">
                                         <button type="button" class="toggle-option" data-value="page"
                                             data-i18n="units.page">Page</button>
-                                        <button type="button" class="toggle-option" data-value="verse"
-                                            data-i18n="units.verse">Ayah</button>
-                                        <button type="button" class="toggle-option" data-value="quarter_hizb"
-                                            data-i18n="units.quarter_hizb">Quarter</button>
+                                        <button type="button" class="toggle-option" data-value="ayah"
+                                            data-i18n="units.ayah">Ayah</button>
+                                        <button type="button" class="toggle-option" data-value="rubu_al_hizb"
+                                            data-i18n="units.rubu_al_hizb">Quarter</button>
                                         <button type="button" class="toggle-option" data-value="hizb"
                                             data-i18n="units.hizb">Hizb</button>
                                         <button type="button" class="toggle-option" data-value="juz"
@@ -64,6 +66,7 @@
                                 </div>
 
                                 <div class="setup-toggle-group">
+                                    <label data-i18n="setup.language">Language</label>
                                     <div class="toggle-options" id="setup-language-toggle" role="group"
                                         aria-label="Language">
                                         <button type="button" class="toggle-option" data-value="en">EN</button>
@@ -72,11 +75,14 @@
                                 </div>
 
                                 <div class="setup-toggle-group">
+                                    <label data-i18n="theme.title">Theme</label>
                                     <div class="toggle-options" id="setup-theme-toggle" role="group" aria-label="Theme">
                                         <button type="button" class="toggle-option" data-value="light"
                                             data-i18n="theme.light">Light</button>
                                         <button type="button" class="toggle-option" data-value="dark"
                                             data-i18n="theme.dark">Dark</button>
+                                        <button type="button" class="toggle-option" data-value="sepia"
+                                            data-i18n="theme.sepia">Sepia</button>
                                     </div>
                                 </div>
                             </div>
@@ -153,7 +159,8 @@
                             <div class="form-group">
                                 <label for="progression-name" data-i18n="setup.progressionName">Progression Name</label>
                                 <input type="text" id="progression-name" class="input"
-                                    placeholder="e.g. Juz 1, Surah Al-Baqarah" required>
+                                    placeholder="e.g. Juz 1, Surah Al-Baqarah"
+                                    data-i18n="setup.progressionNamePlaceholder" required>
                             </div>
 
                             <button type="submit" class="btn btn-primary btn-default btn-full"
@@ -251,13 +258,13 @@
             <main class="main">
                 <div class="container">
                     <div class="calendar-header">
-                        <button id="calendar-prev-month" class="btn-icon" data-i18n-aria="calendar.previousMonth">
+                        <button id="calendar-prev-month" class="btn-icon calendar-nav-btn" data-i18n-aria="calendar.previousMonth">
                             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M15 18l-6-6 6-6"></path>
                             </svg>
                         </button>
                         <h2 id="calendar-month-year" class="calendar-title"></h2>
-                        <button id="calendar-next-month" class="btn-icon" data-i18n-aria="calendar.nextMonth">
+                        <button id="calendar-next-month" class="btn-icon calendar-nav-btn" data-i18n-aria="calendar.nextMonth">
                             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M9 18l6-6-6-6"></path>
                             </svg>
@@ -326,21 +333,20 @@
                                 </div>
 
                                 <div class="setup-toggle-group">
-                                    <label data-i18n="theme.light">Theme</label>
+                                    <label data-i18n="theme.title">Theme</label>
                                     <div class="toggle-options" id="settings-theme-toggle" role="group"
                                         aria-label="Theme">
                                         <button type="button" class="toggle-option" data-value="light"
                                             data-i18n="theme.light">Light</button>
                                         <button type="button" class="toggle-option" data-value="dark"
                                             data-i18n="theme.dark">Dark</button>
+                                        <button type="button" class="toggle-option" data-value="sepia"
+                                            data-i18n="theme.sepia">Sepia</button>
                                     </div>
                                 </div>
 
                                 <div class="setup-toggle-group">
-                                    <label>
-                                        <i class="fas fa-mobile-alt"></i>
-                                        <span data-i18n="settings.enableHaptics">Device Vibration</span>
-                                    </label>
+                                    <label data-i18n="settings.enableHaptics">Device Vibration</label>
                                     <div class="toggle-options" id="settings-haptics-toggle" role="group"
                                         aria-label="Device Vibration">
                                         <button type="button" class="toggle-option" data-value="true"
@@ -351,10 +357,7 @@
                                 </div>
 
                                 <div class="setup-toggle-group">
-                                    <label>
-                                        <i class="fas fa-sliders-h"></i>
-                                        <span data-i18n="settings.enableTransitions">View Transitions</span>
-                                    </label>
+                                    <label data-i18n="settings.enableTransitions">View Transitions</label>
                                     <div class="toggle-options" id="settings-transitions-toggle" role="group"
                                         aria-label="View Transitions">
                                         <button type="button" class="toggle-option" data-value="true"
@@ -377,10 +380,24 @@
                                 <input type="time" id="settings-evening-hour" class="input" required>
                             </div>
 
+                            <div class="form-group">
+                                <label for="settings-reciter" data-i18n="settings.reciter">Audio Reciter</label>
+                                <select id="settings-reciter" class="input">
+                                    <option value="mahmoud-husary/r1">Mahmoud Khalil Al-Husary (محمود خليل الحصري)</option>
+                                    <option value="mohamed-siddiq-minshawi/r1">Mohamed Siddiq Al-Minshawi (محمد صديق المنشاوي)</option>
+                                    <option value="mishari-al-afasy/r1">Mishary Rashid Al-Afasy (مشاري راشد العفاسي)</option>
+                                    <option value="abdulbasit-abdulsamad/r1">Abdulbasit Abdulsamad (عبد الباسط عبد الصمد)</option>
+                                    <option value="saad-al-ghamdi/r1">Saad Al-Ghamdi (سعد الغامدي)</option>
+                                    <option value="ali-al-hudhaifi/r1">Ali Al-Hudhaifi (علي بن عبد الرحمن الحذيفي)</option>
+                                    <option value="saud-al-shuraim/r1">Saud Al-Shuraim (سعود الشريم)</option>
+                                    <option value="abu-bakr-al-shatri/r1">Abu Bakr Al-Shatri (أبو بكر الشاطري)</option>
+                                </select>
+                            </div>
+
 
                             <div style="margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem;">
                                 <button type="button" id="settings-privacy-btn" class="btn btn-outline btn-full"
-                                    style="margin-bottom: 0.75rem;" data-i18n="privacy.title">Privacy Policy</button>
+                                    data-i18n="privacy.title">Privacy Policy</button>
                                 <button type="button" id="settings-export-btn" class="btn btn-outline btn-full"
                                     data-i18n="settings.exportData">Export Data</button>
                                 <button type="button" id="settings-import-btn" class="btn btn-outline btn-full"
@@ -430,6 +447,16 @@
                             <div class="credits-section">
                                 <h3 data-i18n="credits.methodologyTitle">The Methodology</h3>
                                 <p class="credits-text" data-i18n="credits.methodologyDescription"></p>
+                            </div>
+
+                            
+                            <div class="credits-section">
+                                <h3 data-i18n="credits.audioTitle">Quran Audio & Ayah Timings</h3>
+                                <p class="credits-text">
+                                    <span data-i18n="credits.audioDescription">Audio recitations and precise ayah timestamps are provided by MP3Quran.net (API v4).</span>
+                                    <br>
+                                    <a href="https://mp3quran.net" target="_blank" rel="noopener noreferrer" class="credits-link">MP3Quran.net</a>
+                                </p>
                             </div>
 
                             <div class="credits-section">
@@ -564,6 +591,7 @@
     <script src="core/js/storage.js"></script>
     <script src="core/js/backlog.js"></script>
     <script src="core/js/quran-api.js"></script>
+    <script src="core/js/madina-layout.js"></script>
     <script src="core/js/algorithm.js"></script>
     <script src="core/js/i18n.js"></script>
     <script src="core/js/theme.js"></script>

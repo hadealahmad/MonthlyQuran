@@ -23,7 +23,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         // Daily repeating alarm aligned to the requested time
         chrome.alarms.create(name, { when, periodInMinutes: 1440 });
         // Keep display info for when the alarm fires
-        chrome.storage.session.set({ [name]: { title, body } }).catch(() => {});
+        chrome.storage.local.set({ [name]: { title, body } }).catch(() => {});
         sendResponse({ ok: true });
     }
 
@@ -41,7 +41,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 chrome.alarms.onAlarm.addListener(alarm => {
     if (!alarm.name.startsWith(REMINDER_PREFIX)) return;
-    const lookup = chrome.storage.session.get(alarm.name).then(items => items && items[alarm.name]);
+    const lookup = chrome.storage.local.get(alarm.name).then(items => items && items[alarm.name]);
     lookup
         .then(info => {
             const title = (info && info.title) || 'Monthly Quran';

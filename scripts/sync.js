@@ -5,7 +5,8 @@ const CORE_DIR = path.resolve(__dirname, '../core');
 const DESTINATIONS = [
     path.resolve(__dirname, '../chrome/src/core'),
     path.resolve(__dirname, '../firefox/src/core'),
-    path.resolve(__dirname, '../www/core')
+    path.resolve(__dirname, '../www/core'),
+    path.resolve(__dirname, '../android/app/src/main/assets/public/core')
 ];
 
 function deleteFolderRecursive(directoryPath) {

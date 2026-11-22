@@ -39,3 +39,36 @@
     font-style: normal;
     font-display: swap;
 }
+
+/* Quranic Uthmani Calligraphic Fonts */
+@font-face {
+    font-family: 'Hafs';
+    src: url('../assets/fonts/Hafs.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Amiri_Quran';
+    src: url('../assets/fonts/AmiriQuran.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'me_quran';
+    src: url('../assets/fonts/me_quran-Regular.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Uthman';
+    src: url('../assets/fonts/UthmanTN_v2-0.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}

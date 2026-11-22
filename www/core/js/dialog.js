@@ -12,6 +12,21 @@ const Dialog = {
     return false; // nothing to close
   },
 
+  // Helper to create a top-corner close button for dialogs
+  createCloseButton(onClose) {
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-icon dialog-close-btn';
+    closeBtn.setAttribute('aria-label', i18n.t('dialog.close'));
+    if (typeof SVGUtils !== 'undefined' && SVGUtils.createCloseIcon) {
+      closeBtn.appendChild(SVGUtils.createCloseIcon());
+    } else {
+      closeBtn.textContent = '×';
+    }
+    closeBtn.addEventListener('click', onClose);
+    return closeBtn;
+  },
+
   // Show delete choice dialog
   showDeleteChoice(itemReference, onDeleteOne, onDeleteAll) {
     if (typeof HapticsService !== 'undefined') HapticsService.selection();
@@ -38,19 +53,24 @@ const Dialog = {
     const dialog = document.createElement('div');
     dialog.className = 'dialog';
     dialog.style.cssText = `
+      position: relative;
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
       padding: 1.5rem;
       max-width: 28rem;
       width: 100%;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     `;
+
+    dialog.appendChild(this.createCloseButton(() => overlay.remove()));
 
     // Title
     const title = document.createElement('h3');
     title.className = 'dialog-title';
-    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 1rem 0; color: var(--fg);';
+    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 0.75rem 0; padding-inline-end: 2rem; color: var(--fg);';
     title.textContent = i18n.t('common.deleteConfirm', { item: itemReference });
     dialog.appendChild(title);
 
@@ -138,18 +158,23 @@ const Dialog = {
     const dialog = document.createElement('div');
     dialog.className = 'dialog';
     dialog.style.cssText = `
+      position: relative;
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
       padding: 1.5rem;
       max-width: 28rem;
       width: 100%;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     `;
 
+    dialog.appendChild(this.createCloseButton(() => overlay.remove()));
+
     const title = document.createElement('h3');
     title.className = 'dialog-title';
-    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 1rem 0; color: var(--fg);';
+    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 0.75rem 0; padding-inline-end: 2rem; color: var(--fg);';
     title.textContent = i18n.t('settings.resetApp');
     dialog.appendChild(title);
 
@@ -219,18 +244,23 @@ const Dialog = {
     const dialog = document.createElement('div');
     dialog.className = 'dialog';
     dialog.style.cssText = `
+      position: relative;
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
       padding: 1.5rem;
       max-width: 28rem;
       width: 100%;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     `;
 
+    dialog.appendChild(this.createCloseButton(() => overlay.remove()));
+
     const title = document.createElement('h3');
     title.className = 'dialog-title';
-    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 1rem 0; color: var(--fg);';
+    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 0.75rem 0; padding-inline-end: 2rem; color: var(--fg);';
     title.textContent = i18n.t('settings.importData');
     dialog.appendChild(title);
 
@@ -301,23 +331,29 @@ const Dialog = {
     const dialog = document.createElement('div');
     dialog.className = 'dialog';
     dialog.style.cssText = `
+      position: relative;
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
-      padding: 1.5rem;
+      padding: 1.25rem;
       max-width: 28rem;
       width: 100%;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+      margin: auto;
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
     `;
 
+    dialog.appendChild(this.createCloseButton(() => overlay.remove()));
+
     const title = document.createElement('h3');
     title.className = 'card-title';
-    title.style.cssText = 'font-size: 1.5rem; font-weight: 600; margin: 0 0 0.5rem 0;';
+    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 0.25rem 0; padding-inline-end: 2rem;';
     title.textContent = i18n.t('progress.addNew');
     dialog.appendChild(title);
 
     const form = document.createElement('form');
-    form.style.cssText = 'margin-top: 1.5rem;';
+    form.style.cssText = 'margin-top: 1rem;';
 
     // Surah preset
     const surahPresetGroup = document.createElement('div');
@@ -357,9 +393,9 @@ const Dialog = {
     unitTypeGroup.appendChild(unitTypeLabel);
 
     const unitTypeToggle = document.createElement('div');
-    unitTypeToggle.className = 'toggle-options';
+    unitTypeToggle.className = 'toggle-options unit-type-options';
     unitTypeToggle.id = 'add-memorization-unit-type-toggle';
-    ['page', 'verse', 'quarter_hizb', 'hizb', 'juz'].forEach(unit => {
+    ['page', 'ayah', 'rubu_al_hizb', 'hizb', 'juz'].forEach(unit => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'toggle-option';
@@ -406,7 +442,7 @@ const Dialog = {
     customUnitSizeGroup.appendChild(customUnitSizeLabel);
     const customUnitSizeHint = document.createElement('p');
     customUnitSizeHint.className = 'form-hint';
-    customUnitSizeHint.style.cssText = 'font-size: 0.875rem; color: var(--muted-fg); margin: 0.25rem 0 0.75rem 0;';
+    customUnitSizeHint.style.cssText = 'font-size: 0.8125rem; color: var(--muted-fg); margin: 0.125rem 0 0.5rem 0;';
     customUnitSizeHint.textContent = i18n.t('setup.customUnitSizeDescription');
     customUnitSizeGroup.appendChild(customUnitSizeHint);
     const customUnitSizeInput = document.createElement('input');
@@ -440,11 +476,11 @@ const Dialog = {
       if (selectedUnitType === 'page') {
         labelKey = 'setup.totalPages';
         maxUnits = 604;
-      } else if (selectedUnitType === 'verse') {
-        labelKey = 'setup.totalVerses';
+      } else if (selectedUnitType === 'ayah' || selectedUnitType === 'verse') { // terminology: ignore
+        labelKey = 'setup.totalAyahs';
         maxUnits = 6349;
-      } else if (selectedUnitType === 'quarter_hizb') {
-        labelKey = 'setup.totalQuarterHizbs';
+      } else if (selectedUnitType === 'rubu_al_hizb' || selectedUnitType === 'quarter_hizb') { // terminology: ignore
+        labelKey = 'setup.totalRubuAlHizbs';
         maxUnits = 240;
       } else if (selectedUnitType === 'hizb') {
         labelKey = 'setup.totalHizbs';
@@ -480,7 +516,6 @@ const Dialog = {
     decreaseBtn.type = 'button';
     decreaseBtn.className = 'number-input-btn';
     decreaseBtn.id = 'add-memorization-total-units-decrease';
-    // Use SVG utils instead of innerHTML
     const minusIcon = SVGUtils.createMinusIcon();
     decreaseBtn.appendChild(minusIcon);
     numberInputGroup.appendChild(decreaseBtn);
@@ -498,7 +533,6 @@ const Dialog = {
     increaseBtn.type = 'button';
     increaseBtn.className = 'number-input-btn';
     increaseBtn.id = 'add-memorization-total-units-increase';
-    // Use SVG utils instead of innerHTML
     const plusIcon = SVGUtils.createPlusIcon();
     increaseBtn.appendChild(plusIcon);
     numberInputGroup.appendChild(increaseBtn);
@@ -516,6 +550,9 @@ const Dialog = {
 
     totalUnitsGroup.appendChild(numberInputGroup);
     form.appendChild(totalUnitsGroup);
+
+    // Initialize dependent fields immediately so Page fields & labels show on open
+    updateUnitTypeDependentFields();
 
     // Start date
     const startDateGroup = document.createElement('div');
@@ -546,14 +583,14 @@ const Dialog = {
     progressionNameInput.type = 'text';
     progressionNameInput.id = 'add-memorization-progression-name';
     progressionNameInput.className = 'input';
-    progressionNameInput.placeholder = 'e.g. Juz 1, Surah Al-Baqarah';
+    progressionNameInput.placeholder = i18n.t('setup.progressionNamePlaceholder');
     progressionNameInput.required = true;
     progressionNameGroup.appendChild(progressionNameInput);
     form.appendChild(progressionNameGroup);
 
     // Buttons
     const buttons = document.createElement('div');
-    buttons.style.cssText = 'display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem;';
+    buttons.style.cssText = 'display: flex; flex-direction: column; gap: 0.625rem; margin-top: 1.25rem;';
 
     const submitBtn = document.createElement('button');
     submitBtn.type = 'submit';
@@ -633,7 +670,6 @@ const Dialog = {
 
   // Show PWA install prompt (bottom-stuck banner)
   showInstallPrompt(deferredPrompt) {
-    if (typeof HapticsService !== 'undefined') HapticsService.selection();
 
     // Check if already shown
     if (Storage.hasInstallPromptBeenShown()) {
@@ -765,7 +801,7 @@ const Dialog = {
 
     var dialog = document.createElement('div');
     dialog.className = 'dialog alert-dialog';
-    dialog.style.cssText = 'background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.5rem; max-width: 32rem; width: 100%; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);';
+    dialog.style.cssText = 'position: relative; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.5rem; max-width: 32rem; width: 100%; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);';
 
     var title = document.createElement('h3');
     title.className = 'dialog-title';
@@ -803,11 +839,16 @@ const Dialog = {
 
     dialog.appendChild(footer);
     overlay.appendChild(dialog);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) {
+        overlay.remove();
+        if (onCancel) onCancel();
+      }
+    });
     document.body.appendChild(overlay);
     btnConfirm.focus();
   },
 
-  // Show Edit Progression Modal
   // Show Edit Progression Modal
   showEditProgressionModal: function (currentConfig, onSubmit) {
     var overlay = document.createElement('div');
@@ -816,16 +857,18 @@ const Dialog = {
 
     var dialog = document.createElement('div');
     dialog.className = 'dialog';
-    dialog.style.cssText = 'background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.5rem; max-width: 28rem; width: 100%; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);';
+    dialog.style.cssText = 'position: relative; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.25rem; max-width: 28rem; width: 100%; max-height: calc(100dvh - 2rem); overflow-y: auto; margin: auto; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);';
+
+    dialog.appendChild(this.createCloseButton(function () { overlay.remove(); }));
 
     var title = document.createElement('h3');
     title.className = 'card-title';
-    title.style.cssText = 'font-size: 1.5rem; font-weight: 600; margin: 0 0 0.5rem 0;';
+    title.style.cssText = 'font-size: 1.25rem; font-weight: 600; margin: 0 0 0.25rem 0; padding-inline-end: 2rem;';
     title.textContent = i18n.t('progress.editProgression', 'Edit Progression');
     dialog.appendChild(title);
 
     var form = document.createElement('form');
-    form.style.cssText = 'margin-top: 1.5rem;';
+    form.style.cssText = 'margin-top: 1rem;';
 
     var unitTypeGroup = document.createElement('div');
     unitTypeGroup.className = 'form-group';
@@ -834,14 +877,17 @@ const Dialog = {
     unitTypeGroup.appendChild(unitTypeLabel);
 
     var unitTypeToggle = document.createElement('div');
-    unitTypeToggle.className = 'toggle-options';
-    var units = ['page', 'verse', 'quarter_hizb', 'hizb', 'juz'];
+    unitTypeToggle.className = 'toggle-options unit-type-options';
+    var units = ['page', 'ayah', 'rubu_al_hizb', 'hizb', 'juz'];
+    var currentUnitType = currentConfig.unit_type || 'page';
+    if (currentUnitType === 'verse') currentUnitType = 'ayah'; // terminology: ignore
+    if (currentUnitType === 'quarter_hizb') currentUnitType = 'rubu_al_hizb'; // terminology: ignore
     for (var i = 0; i < units.length; i++) {
       (function (unit) {
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'toggle-option';
-        if (unit === (currentConfig.unit_type || 'page')) btn.classList.add('active');
+        if (unit === currentUnitType) btn.classList.add('active');
         btn.setAttribute('data-value', unit);
         btn.textContent = i18n.t('units.' + unit);
         btn.addEventListener('click', function () {
@@ -881,6 +927,7 @@ const Dialog = {
     nameInput.type = 'text';
     nameInput.className = 'input';
     nameInput.value = currentConfig.progression_name || '';
+    nameInput.placeholder = i18n.t('setup.progressionNamePlaceholder');
     nameInput.required = true;
     nameGroup.appendChild(nameInput);
     form.appendChild(nameGroup);
@@ -924,7 +971,7 @@ const Dialog = {
     customUnitSizeGroup.appendChild(customUnitSizeLabel);
     var customUnitSizeHint = document.createElement('p');
     customUnitSizeHint.className = 'form-hint';
-    customUnitSizeHint.style.cssText = 'font-size: 0.875rem; color: var(--muted-fg); margin: 0.25rem 0 0.75rem 0;';
+    customUnitSizeHint.style.cssText = 'font-size: 0.8125rem; color: var(--muted-fg); margin: 0.125rem 0 0.5rem 0;';
     customUnitSizeHint.textContent = i18n.t('setup.customUnitSizeDescription');
     customUnitSizeGroup.appendChild(customUnitSizeHint);
     var customUnitSizeInput = document.createElement('input');
@@ -943,8 +990,8 @@ const Dialog = {
       var labelKey = 'setup.totalUnits';
       var maxUnits = 604;
       if (type === 'page') { labelKey = 'setup.totalPages'; maxUnits = 604; }
-      else if (type === 'verse') { labelKey = 'setup.totalVerses'; maxUnits = 6349; }
-      else if (type === 'quarter_hizb') { labelKey = 'setup.totalQuarterHizbs'; maxUnits = 240; }
+      else if (type === 'ayah' || type === 'verse') { labelKey = 'setup.totalAyahs'; maxUnits = 6349; } // terminology: ignore
+      else if (type === 'rubu_al_hizb' || type === 'quarter_hizb') { labelKey = 'setup.totalRubuAlHizbs'; maxUnits = 240; } // terminology: ignore
       else if (type === 'hizb') { labelKey = 'setup.totalHizbs'; maxUnits = 60; }
       else if (type === 'juz') { labelKey = 'setup.totalJuzs'; maxUnits = 30; }
       totalUnitsLabel.textContent = i18n.t(labelKey);
@@ -993,6 +1040,9 @@ const Dialog = {
 
     dialog.appendChild(form);
     overlay.appendChild(dialog);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) overlay.remove();
+    });
     document.body.appendChild(overlay);
   }
 };

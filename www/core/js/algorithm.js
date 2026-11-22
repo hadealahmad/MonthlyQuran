@@ -8,6 +8,12 @@
 const DateUtils = {
   // Normalize a date to local midnight (0,0,0,0)
   normalizeDate(date) {
+    if (typeof date === 'string') {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+      if (match) {
+        return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0);
+      }
+    }
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
     return d;
@@ -15,7 +21,7 @@ const DateUtils = {
 
   // Get local date string in YYYY-MM-DD format (not UTC)
   getLocalDateString(date) {
-    const d = new Date(date);
+    const d = this.normalizeDate(date);
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
@@ -29,11 +35,13 @@ const DateUtils = {
     return d1.getTime() === d2.getTime();
   },
 
-  // Calculate days difference between two dates (normalized to local midnight)
+  // Calculate calendar-day difference between two dates (DST-safe)
   daysDifference(date1, date2) {
     const d1 = this.normalizeDate(date1);
     const d2 = this.normalizeDate(date2);
-    return Math.floor((d1 - d2) / (1000 * 60 * 60 * 24));
+    const utc1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+    const utc2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+    return Math.round((utc1 - utc2) / (1000 * 60 * 60 * 24));
   }
 };
 
@@ -49,8 +57,15 @@ const Algorithm = {
    */
   _hashItems(items) {
     if (!items || items.length === 0) return '0';
-    // Use length and first/last item IDs for quick hash
-    return `${items.length}-${items[0]?.id || ''}-${items[items.length - 1]?.id || ''}`;
+    return `${items.length}|` + items.map(item => {
+      const completed = Array.isArray(item.reviews_completed)
+        ? `${item.reviews_completed.length}:${item.reviews_completed.join(',')}`
+        : '0:';
+      const missed = Array.isArray(item.reviews_missed)
+        ? `${item.reviews_missed.length}:${item.reviews_missed.join(',')}`
+        : '0:';
+      return `${item.id || ''}|${item.status || ''}|${item.date_memorized || ''}|${completed}|${missed}`;
+    }).join(';');
   },
 
   /**
@@ -69,7 +84,9 @@ const Algorithm = {
    * @returns {boolean} True if tasks should be shown
    */
   _shouldShowTask(isToday, isSelectedDate, currentHour, morningHour) {
-    return isSelectedDate || !isToday || (isToday && currentHour >= morningHour);
+    // Tasks scheduled for the day should always be visible so early risers (e.g. at Fajr)
+    // can review and memorize without being blocked by time thresholds.
+    return true;
   },
 
   /**
@@ -112,30 +129,28 @@ const Algorithm = {
     }
 
     if (!existingItem) {
-      // New item - show tasks if time allows
+      // New item - show tasks
       if (isToday && !isSelectedDate) {
-        if (currentHour >= morningHour) {
-          tasks.push({
-            id: `new-${targetDateStr}-${itemNumber}-morning`,
-            content_reference: contentRef,
-            date_memorized: targetDateStr,
-            status: ITEM_STATUS.ACTIVE,
-            reviews_completed: [],
-            reviews_missed: [],
-            timeOfDay: TIME_OF_DAY.MORNING,
-            dueStation: STATIONS.STATION_1
-          });
-          tasks.push({
-            id: `new-${targetDateStr}-${itemNumber}-evening`,
-            content_reference: contentRef,
-            date_memorized: targetDateStr,
-            status: ITEM_STATUS.ACTIVE,
-            reviews_completed: [],
-            reviews_missed: [],
-            timeOfDay: TIME_OF_DAY.EVENING,
-            dueStation: STATIONS.STATION_2
-          });
-        }
+        tasks.push({
+          id: `new-${targetDateStr}-${itemNumber}-morning`,
+          content_reference: contentRef,
+          date_memorized: targetDateStr,
+          status: ITEM_STATUS.ACTIVE,
+          reviews_completed: [],
+          reviews_missed: [],
+          timeOfDay: TIME_OF_DAY.MORNING,
+          dueStation: STATIONS.STATION_1
+        });
+        tasks.push({
+          id: `new-${targetDateStr}-${itemNumber}-evening`,
+          content_reference: contentRef,
+          date_memorized: targetDateStr,
+          status: ITEM_STATUS.ACTIVE,
+          reviews_completed: [],
+          reviews_missed: [],
+          timeOfDay: TIME_OF_DAY.EVENING,
+          dueStation: STATIONS.STATION_2
+        });
       } else {
         tasks.push({
           id: `new-${targetDateStr}-${itemNumber}`,
@@ -152,37 +167,12 @@ const Algorithm = {
       const isMemorizedOnTargetDate = daysSinceMem === 0;
 
       if (isMemorizedOnTargetDate) {
-        if (isToday && !isSelectedDate) {
-          if (currentHour >= morningHour) {
-            tasks.push({ ...existingItem, timeOfDay: TIME_OF_DAY.MORNING, dueStation: STATIONS.STATION_1 });
-            tasks.push({ ...existingItem, timeOfDay: TIME_OF_DAY.EVENING, dueStation: STATIONS.STATION_2 });
-          }
-        } else {
-          tasks.push({ ...existingItem, timeOfDay: TIME_OF_DAY.MORNING, dueStation: STATIONS.STATION_1 });
-          tasks.push({ ...existingItem, timeOfDay: TIME_OF_DAY.EVENING, dueStation: STATIONS.STATION_2 });
-        }
+        tasks.push({ ...existingItem, timeOfDay: TIME_OF_DAY.MORNING, dueStation: STATIONS.STATION_1 });
+        tasks.push({ ...existingItem, timeOfDay: TIME_OF_DAY.EVENING, dueStation: STATIONS.STATION_2 });
       } else {
         const reviewsDue = this.getReviewsDueOnDate(existingItem, targetDateStr);
         if (reviewsDue.length > 0) {
-          // Use single loop instead of multiple finds
-          let hasMorningReview = false;
-          let hasEveningReview = false;
-          for (const review of reviewsDue) {
-            if (review.station === STATIONS.STATION_1 && review.timeOfDay === TIME_OF_DAY.MORNING) {
-              hasMorningReview = true;
-            }
-            if (review.station === STATIONS.STATION_2 && review.timeOfDay === TIME_OF_DAY.EVENING) {
-              hasEveningReview = true;
-            }
-          }
-
-          if (isToday && !isSelectedDate) {
-            if (!hasMorningReview && !hasEveningReview && currentHour >= morningHour) {
-              tasks.push(existingItem);
-            }
-          } else {
-            tasks.push(existingItem);
-          }
+          tasks.push(existingItem);
         }
       }
     }
@@ -547,21 +537,24 @@ const Algorithm = {
     const formattedNumber = formatNumber(number);
 
     // Use i18n if available, otherwise fallback to English
-    if (typeof i18n !== 'undefined') {
-      const unitName = i18n.t(`units.${unitType}`);
+    const normalizedUnit = (unitType === "verse" ? "ayah" : (unitType === "quarter_hizb" ? "rubu_al_hizb" : unitType)); // terminology: ignore
+
+    // Use i18n if available, otherwise fallback to English
+    if (typeof i18n !== "undefined") {
+      const unitName = i18n.t(`units.${normalizedUnit}`);
       return `${unitName} ${formattedNumber}`;
     }
     // Fallback to English
-    switch (unitType) {
-      case 'page':
+    switch (normalizedUnit) {
+      case "page":
         return `Page ${formattedNumber}`;
-      case 'verse':
+      case "ayah":
         return `Ayah ${formattedNumber}`;
-      case 'quarter_hizb':
+      case "rubu_al_hizb":
         return `Quarter ${formattedNumber}`;
-      case 'hizb':
+      case "hizb":
         return `Hizb ${formattedNumber}`;
-      case 'juz':
+      case "juz":
         return `Juz ${formattedNumber}`;
       default:
         return `Unit ${formattedNumber}`;

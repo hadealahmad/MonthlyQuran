@@ -174,6 +174,11 @@ const App = {
 
   // Hardware Back Button Logic (Android/Capacitor)
   initBackButton() {
+    // Only run on mobile or when Capacitor is present
+    if (typeof env !== 'undefined' && !env.isMobile && !window.Capacitor) {
+      return;
+    }
+
     Logger.info('Initializing Back Button Logic...');
 
     // Check if we are in a text context suited for mobile

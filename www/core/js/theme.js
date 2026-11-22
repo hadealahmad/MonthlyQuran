@@ -1,4 +1,4 @@
-// Theme Management (Light/Dark Mode)
+// Theme Management (Light/Dark/Sepia Modes)
 
 const Theme = {
   currentTheme: 'light',
@@ -27,7 +27,7 @@ const Theme = {
 
   // Set theme
   async setTheme(theme, saveToConfig = true) {
-    if (theme !== 'light' && theme !== 'dark') {
+    if (theme !== 'light' && theme !== 'dark' && theme !== 'sepia') {
       theme = 'light';
     }
 
@@ -43,13 +43,19 @@ const Theme = {
       }
     }
 
-    // Update theme toggle icon
+    // Update theme toggle icon & segmented controls
     this.updateThemeToggle();
+
+    // Dispatch custom event for active views/modals
+    window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme } }));
   },
 
-  // Toggle between light and dark
+  // Cycle between themes (light -> dark -> sepia -> light)
   async toggle() {
-    const newTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+    let newTheme = 'light';
+    if (this.currentTheme === 'light') newTheme = 'dark';
+    else if (this.currentTheme === 'dark') newTheme = 'sepia';
+    else newTheme = 'light';
     await this.setTheme(newTheme, true);
   },
 
@@ -58,25 +64,37 @@ const Theme = {
     return this.currentTheme;
   },
 
-  // Update theme toggle button icon
+  // Update theme toggle button icons across all views and sync segmented toggles
   updateThemeToggle() {
-    const toggleBtn = document.getElementById('theme-toggle');
-    if (!toggleBtn) return;
+    const toggleButtons = document.querySelectorAll(
+      '#theme-toggle, #theme-toggle-progress, #theme-toggle-calendar, #theme-toggle-settings, #theme-toggle-credits'
+    );
 
-    const icon = toggleBtn.querySelector('svg');
-    if (!icon) return;
+    toggleButtons.forEach((toggleBtn) => {
+      const icon = toggleBtn.querySelector('svg');
+      if (!icon || typeof SVGUtils === 'undefined') return;
 
-    // Clear existing content
-    icon.replaceChildren();
+      icon.replaceChildren();
+      const newIcon = this.currentTheme === 'dark'
+        ? SVGUtils.createSunIcon()
+        : SVGUtils.createMoonIcon();
 
-    // Create new icon using SVG utils
-    const newIcon = this.currentTheme === 'dark'
-      ? SVGUtils.createSunIcon()
-      : SVGUtils.createMoonIcon();
+      while (newIcon.firstChild) {
+        icon.appendChild(newIcon.firstChild);
+      }
+    });
 
-    // Copy children from new icon to existing icon
-    while (newIcon.firstChild) {
-      icon.appendChild(newIcon.firstChild);
-    }
+    // Sync setup and settings segmented theme toggles
+    ['setup-theme-toggle', 'settings-theme-toggle'].forEach((groupId) => {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.querySelectorAll('.toggle-option').forEach((btn) => {
+        if (btn.getAttribute('data-value') === this.currentTheme) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    });
   }
 };

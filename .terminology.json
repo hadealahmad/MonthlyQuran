@@ -1,0 +1,21 @@
+{
+  "paths": ["core"],
+  "exclude": [
+    "node_modules/**",
+    "android/**",
+    "chrome/**",
+    "firefox/**",
+    "www/**",
+    "dist/**",
+    "package-lock.json",
+    "core/assets/db/**"
+  ],
+  "ignore_words": [],
+  "allow_gloss_in": [],
+  "compatibility": [],
+  "external_names": [
+    "quran-uthmani",
+    "suras"
+  ],
+  "_comment": "quran-uthmani and suras are external dataset/API keys"
+}

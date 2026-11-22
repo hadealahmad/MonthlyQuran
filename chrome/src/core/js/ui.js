@@ -178,8 +178,64 @@ const UI = {
     return false;
   },
 
+  // Initialize Global Keyboard Shortcuts (Web / Desktop)
+  initKeyboardShortcuts() {
+    if (this._shortcutsInitialized) return;
+    this._shortcutsInitialized = true;
+
+    window.addEventListener('keydown', async (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || document.activeElement?.isContentEditable) {
+        return;
+      }
+
+      const openOverlay = document.querySelector('.dialog-overlay');
+      if (e.key === 'Escape') {
+        if (openOverlay) {
+          const closeBtn = openOverlay.querySelector('.btn-icon, [data-dialog-close], button');
+          if (closeBtn) closeBtn.click();
+          return;
+        }
+      }
+
+      if (openOverlay) {
+        return;
+      }
+
+      const tabMap = {
+        '1': 'today-view',
+        '2': 'progress-view',
+        '3': 'calendar-view',
+        '4': 'settings-view',
+        '5': 'credits-view'
+      };
+
+      if (tabMap[e.key]) {
+        e.preventDefault();
+        const targetView = tabMap[e.key];
+        const tabEl = document.querySelector(`.nav-tab[data-view="${targetView}"]`);
+        if (tabEl) {
+          tabEl.click();
+        } else {
+          await this.showView(targetView);
+        }
+        return;
+      }
+
+      if (e.key === 't' || e.key === 'T') {
+        e.preventDefault();
+        const today = new Date();
+        this.currentDate = today;
+        await this.showView('today-view');
+        await this.renderTodayView(today);
+        this.updateNavbarLabel();
+      }
+    });
+  },
+
   // Initialize tab navigation
   initTabNavigation() {
+    this.initKeyboardShortcuts();
     const bottomNav = document.getElementById('bottom-nav');
     if (!bottomNav) return;
 
@@ -250,7 +306,9 @@ const UI = {
     // Initialize unit type toggle
     const unitTypeToggle = DOMCache.getElementById('unit-type-toggle');
     if (unitTypeToggle) {
-      const selectedValue = config?.unit_type || DEFAULT_CONFIG.UNIT_TYPE;
+      let selectedValue = config?.unit_type || DEFAULT_CONFIG.UNIT_TYPE;
+      if (selectedValue === 'verse') selectedValue = 'ayah'; // terminology: ignore
+      if (selectedValue === 'quarter_hizb') selectedValue = 'rubu_al_hizb'; // terminology: ignore
       unitTypeToggle.querySelectorAll('.toggle-option').forEach(btn => {
         if (btn.getAttribute('data-value') === selectedValue) {
           btn.classList.add('active');
@@ -423,11 +481,11 @@ const UI = {
     if (selectedUnitType === 'page') {
       labelKey = 'setup.totalPages';
       maxUnits = 604;
-    } else if (selectedUnitType === 'verse') {
-      labelKey = 'setup.totalVerses';
+    } else if (selectedUnitType === 'ayah' || selectedUnitType === 'verse') { // terminology: ignore
+      labelKey = 'setup.totalAyahs';
       maxUnits = 6349;
-    } else if (selectedUnitType === 'quarter_hizb') {
-      labelKey = 'setup.totalQuarterHizbs';
+    } else if (selectedUnitType === 'rubu_al_hizb' || selectedUnitType === 'quarter_hizb') { // terminology: ignore
+      labelKey = 'setup.totalRubuAlHizbs';
       maxUnits = 240;
     } else if (selectedUnitType === 'hizb') {
       labelKey = 'setup.totalHizbs';
@@ -992,6 +1050,9 @@ const UI = {
       return a.item.content_reference.localeCompare(b.item.content_reference);
     });
 
+    // Render date context banner if browsing past or future date
+    this._renderDateContextBanner(target, isRealToday);
+
     // Render quick stats
     const statsContainer = DOMCache.getElementById('today-stats');
     if (statsContainer) {
@@ -1013,6 +1074,9 @@ const UI = {
     // Render backlog banner or progress bar (only for real today)
     if (isRealToday) {
       await this._renderBacklogUI(dateStr, backlogQueue, cachedOverdueItems);
+    } else {
+      const existingBacklog = document.getElementById('backlog-banner');
+      if (existingBacklog) existingBacklog.remove();
     }
 
     // Render unified task list
@@ -1059,6 +1123,54 @@ const UI = {
 
       await this.createOrUpdateItem(unitType, itemNumber, itemDateStr, config, allItems);
     }
+  },
+
+  // --- Date Context Banner ---
+
+  _renderDateContextBanner(targetDate, isRealToday) {
+    const existingBanner = document.getElementById('date-context-banner');
+    if (existingBanner) existingBanner.remove();
+
+    if (isRealToday) return;
+
+    const statsContainer = DOMCache.getElementById('today-stats');
+    if (!statsContainer || !statsContainer.parentNode) return;
+
+    const currentLang = typeof i18n !== 'undefined' ? (i18n.currentLanguage || 'en') : 'en';
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const formattedDate = targetDate.toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US', options);
+
+    const banner = document.createElement('div');
+    banner.id = 'date-context-banner';
+    banner.className = 'date-context-banner';
+
+    const info = document.createElement('div');
+    info.className = 'date-context-info';
+
+    if (typeof SVGUtils !== 'undefined' && SVGUtils.createCalendarIcon) {
+      info.appendChild(SVGUtils.createCalendarIcon());
+    }
+
+    const textSpan = document.createElement('span');
+    textSpan.textContent = typeof i18n !== 'undefined' ? i18n.t('today.viewingDate', { date: formattedDate }) : `Viewing schedule: ${formattedDate}`;
+    info.appendChild(textSpan);
+
+    banner.appendChild(info);
+
+    const returnBtn = document.createElement('button');
+    returnBtn.type = 'button';
+    returnBtn.className = 'btn btn-sm btn-primary date-context-return-btn';
+    returnBtn.textContent = typeof i18n !== 'undefined' ? i18n.t('today.returnToToday') : 'Return to Today';
+    returnBtn.addEventListener('click', async () => {
+      const today = new Date();
+      this.currentDate = today;
+      this.updateNavbarLabel(today);
+      await this.renderTodayView(today);
+    });
+
+    banner.appendChild(returnBtn);
+
+    statsContainer.parentNode.insertBefore(banner, statsContainer);
   },
 
   // --- Backlog UI Methods ---
@@ -1490,6 +1602,26 @@ const UI = {
       });
     }
 
+    // Set audio reciter select
+    const reciterSelect = DOMCache.getElementById('settings-reciter');
+    if (reciterSelect && typeof RECITERS !== 'undefined') {
+      reciterSelect.replaceChildren();
+      const currentReciter = config.reciter || (typeof DEFAULT_CONFIG !== 'undefined' ? DEFAULT_CONFIG.RECITER : 'mahmoud-husary/r1');
+      const isArabic = (typeof i18n !== 'undefined' && i18n.currentLanguage === 'ar');
+      RECITERS.forEach(reciter => {
+        const code = reciter.code || reciter.id;
+        const nameAr = reciter.name_ar || reciter.nameAr || code;
+        const nameEn = reciter.name_en || reciter.name || code;
+        const option = document.createElement('option');
+        option.value = code;
+        option.textContent = isArabic ? `${nameAr} (${nameEn})` : `${nameEn} (${nameAr})`;
+        if (code === currentReciter) {
+          option.selected = true;
+        }
+        reciterSelect.appendChild(option);
+      });
+    }
+
     // Transitions toggle
     const transitionsToggle = DOMCache.getElementById('settings-transitions-toggle');
     if (transitionsToggle) {
@@ -1699,6 +1831,19 @@ const UI = {
               schedule: { hour: config.evening_hour, minute: 0 }
             });
           }
+        }
+      });
+    }
+
+    // Audio Reciter select - save on change
+    const reciterSelect = DOMCache.getElementById('settings-reciter');
+    if (reciterSelect) {
+      reciterSelect.addEventListener('change', async () => {
+        const config = await Storage.getConfig();
+        if (config) {
+          config.reciter = reciterSelect.value;
+          await Storage.saveConfig(config);
+          if (typeof HapticsService !== 'undefined') HapticsService.selection();
         }
       });
     }

@@ -12,13 +12,16 @@ const translations = {
       dailyAmount: 'Daily Amount',
       totalUnits: 'Total Units',
       totalPages: 'Total Pages',
-      totalVerses: 'Total Verses',
+      totalAyahs: 'Total Ayahs',
+      totalVerses: 'Total Ayahs', // terminology: ignore
       totalHizbs: 'Total Hizbs',
-      totalQuarterHizbs: 'Total Quarter Hizbs',
+      totalRubuAlHizbs: 'Total Quarter Hizbs',
+      totalQuarterHizbs: 'Total Quarter Hizbs', // terminology: ignore
       totalJuzs: 'Total Juzs',
       startDate: 'Start Date',
       startPage: 'Start Page Number',
       progressionName: 'Progression Name',
+      progressionNamePlaceholder: 'e.g. Juz 1, Surah Al-Baqarah',
       language: 'Language',
       startButton: 'Start Memorization',
       surahPreset: 'Big Surahs Preset (Optional)',
@@ -56,7 +59,9 @@ const translations = {
       priorityNew: 'New',
       priorityYesterday: 'Yesterday',
       prioritySpaced: 'Review',
-      readText: 'Read'
+      readText: 'Read',
+      viewingDate: 'Viewing schedule: {{date}}',
+      returnToToday: 'Return to Today'
     },
     progress: {
       title: 'Memorization Progress',
@@ -87,6 +92,7 @@ const translations = {
       back: 'Back',
       morningHour: 'Morning Review Hour',
       eveningHour: 'Evening Review Hour',
+      reciter: 'Audio Reciter',
       resetApp: 'Reset Application',
       exportData: 'Export Data',
       importData: 'Import Data',
@@ -137,16 +143,41 @@ const translations = {
       6: 'Station 6 (Fortnight Gap)',
       7: 'Station 7 (Monthly Seal)'
     },
+    stationDescriptions: {
+      1: 'Initial memorization (morning / 1st session)',
+      2: 'Same-day consolidation (evening session)',
+      3: 'Next-day recall review (+24 hours)',
+      4: 'First spaced repetition review (+4 days)',
+      5: 'Weekly consolidation review (+11 days)',
+      6: 'Fortnightly review (+25 days)',
+      7: 'Monthly seal & permanent retention (+55 days)'
+    },
+    stationShortIntervals: {
+      1: '0d AM',
+      2: '0d PM',
+      3: '+1d',
+      4: '+4d',
+      5: '+11d',
+      6: '+25d',
+      7: '+55d'
+    },
     units: {
       page: 'Page',
-      verse: 'Ayah',
+      ayah: 'Ayah',
+      verse: 'Ayah', // terminology: ignore
       hizb: 'Hizb',
-      quarter_hizb: 'Quarter',
+      rubu_al_hizb: 'Quarter',
+      quarter_hizb: 'Quarter', // terminology: ignore
       juz: 'Juz'
     },
     theme: {
+      title: 'Theme',
       light: 'Light',
-      dark: 'Dark'
+      dark: 'Dark',
+      sepia: 'Sepia'
+    },
+    dialog: {
+      close: 'Close'
     },
     common: {
       delete: 'Delete',
@@ -197,8 +228,10 @@ const translations = {
       algorithmDescription: 'This application implements the 7-Station Spaced Repetition Algorithm for Quran memorization, developed by Dr. Wafaa Orabi. The algorithm is based on scientific principles of memory retention, specifically the Forgetting Curve discovered by Hermann Ebbinghaus. Instead of mass repetition (cramming), the system uses spaced repetition at calculated intervals to move content from short-term to long-term memory through 7 review stations over approximately one month.',
       methodologyTitle: 'The Methodology',
       methodologyDescription: 'The algorithm relies on reviewing the Quran through seven stations over approximately one month. Each station represents a calculated timing for repetition to enhance permanent memorization: repeating the text several hours after the initial memorization, then reviews after days and weeks. This transfers information from short-term to long-term memory, utilizing the forgetting curve and effective repetitive learning techniques.',
+      audioTitle: 'Quran Audio & Ayah Timings',
+      audioDescription: 'Audio recitations and precise ayah timestamps are provided by MP3Quran.net (API v4).',
       contactTitle: 'Rights',
-      telegramLink: 'To visit Dr. Wafaa Orabi\'s Telegram channel'
+      telegramLink: "To visit Dr. Wafaa Orabi's Telegram channel"
     },
     installPrompt: {
       title: 'Install App',
@@ -212,6 +245,11 @@ const translations = {
       loading: 'Loading...',
       error: 'Error loading text',
       markAsRead: 'Mark as Read',
+      playAll: 'Play Page',
+      pauseAll: 'Pause',
+      nextPage: 'Next Page',
+      prevPage: 'Previous Page',
+      shortcutsHint: 'Space: Play/Pause | Esc: Close | Arrows: Prev/Next'
     },
     privacy: {
       title: 'Privacy Policy',
@@ -243,13 +281,16 @@ const translations = {
       dailyAmount: 'الكمية اليومية',
       totalUnits: 'إجمالي الوحدات',
       totalPages: 'إجمالي الصفحات',
-      totalVerses: 'إجمالي الآيات',
+      totalAyahs: 'إجمالي الآيات',
+      totalVerses: 'إجمالي الآيات', // terminology: ignore
       totalHizbs: 'إجمالي الأحزاب',
-      totalQuarterHizbs: 'إجمالي أرباع الأحزاب',
+      totalRubuAlHizbs: 'إجمالي أرباع الأحزاب',
+      totalQuarterHizbs: 'إجمالي أرباع الأحزاب', // terminology: ignore
       totalJuzs: 'إجمالي الأجزاء',
       startDate: 'تاريخ البدء',
       startPage: 'رقم الصفحة الأولى',
       progressionName: 'اسم التقدم',
+      progressionNamePlaceholder: 'مثال: الجزء الأول، سورة البقرة',
       language: 'اللغة',
       startButton: 'بدء الحفظ',
       surahPreset: 'السور الكبيرة (اختياري)',
@@ -287,7 +328,9 @@ const translations = {
       priorityNew: 'جديد',
       priorityYesterday: 'أمس',
       prioritySpaced: 'مراجعة',
-      readText: 'قراءة'
+      readText: 'قراءة',
+      viewingDate: 'عرض جدول: {{date}}',
+      returnToToday: 'العودة إلى اليوم'
     },
     progress: {
       title: 'تقدم الحفظ',
@@ -318,6 +361,7 @@ const translations = {
       back: 'رجوع',
       morningHour: 'ساعة المراجعة الصباحية',
       eveningHour: 'ساعة المراجعة المسائية',
+      reciter: 'القارئ الصوتي',
       resetApp: 'إعادة تعيين التطبيق',
       exportData: 'تصدير البيانات',
       importData: 'استيراد البيانات',
@@ -368,16 +412,41 @@ const translations = {
       6: 'المحطة 6 (فجوة الأسبوعين)',
       7: 'المحطة 7 (الختم الشهري)'
     },
+    stationDescriptions: {
+      1: 'حفظ جديد (الجلسة الصباحية / الأولى)',
+      2: 'تثبيت مسائي (في نفس اليوم)',
+      3: 'استذكار ومراجعة اليوم التالي (بعد 24 ساعة)',
+      4: 'مراجعة الفجوة الأولى (بعد 4 أيام)',
+      5: 'تثبيت أسبوعي متقدم (بعد 11 يومًا)',
+      6: 'تثبيت نصف شهري (بعد 25 يومًا)',
+      7: 'الختم والتثبيت الدائم (بعد 55 يومًا)'
+    },
+    stationShortIntervals: {
+      1: 'اليوم 0 (ص)',
+      2: 'اليوم 0 (م)',
+      3: '+1ي',
+      4: '+4أيام',
+      5: '+11يوم',
+      6: '+25يوم',
+      7: '+55يوم'
+    },
     units: {
       page: 'صفحة',
-      verse: 'آية',
+      ayah: 'آية',
+      verse: 'آية', // terminology: ignore
       hizb: 'حزب',
-      quarter_hizb: 'ربع',
+      rubu_al_hizb: 'ربع',
+      quarter_hizb: 'ربع', // terminology: ignore
       juz: 'جزء'
     },
     theme: {
+      title: 'المظهر',
       light: 'فاتح',
-      dark: 'داكن'
+      dark: 'داكن',
+      sepia: 'دافئ'
+    },
+    dialog: {
+      close: 'إغلاق'
     },
     common: {
       delete: 'حذف',
@@ -428,8 +497,10 @@ const translations = {
       algorithmDescription: 'يُطبق هذا التطبيق خوارزمية المراجعة المتتابعة ذات المحطات السبع لحفظ القرآن الكريم، التي طورتها د. وفاء عرابي. تعتمد الخوارزمية على المبادئ العلمية للاحتفاظ بالذاكرة، وتحديداً منحنى النسيان الذي اكتشفه هيرمان إبنجهاوس. بدلاً من التكرار الجماعي (الحشو)، يستخدم النظام المراجعة المتتابعة على فترات محسوبة لنقل المحتوى من الذاكرة قصيرة المدى إلى الذاكرة طويلة المدى من خلال 7 محطات مراجعة على مدار شهر تقريباً.',
       methodologyTitle: 'المنهجية',
       methodologyDescription: 'تعتمد الخوارزمية على مراجعة القرآن عبر سبع محطات خلال حوالي شهر. كل محطة تمثل توقيتاً مدروساً لتكرار المراجعة بهدف تعزيز الحفظ الدائم: تكرار النص بعد عدة ساعات من الحفظ الأولي، ثم مراجعات بعد أيام وأسابيع. بذلك يتم نقل المعلومات من الذاكرة قصيرة المدى إلى طويلة المدى، عبر الاستفادة من منحنى النسيان وتقنيات التعلم التكراري الفعال.',
+      audioTitle: 'التلاوات الصوتية وتوقيت الآيات',
+      audioDescription: 'التلاوات الصوتية وتوقيت الآيات الدقيقة مقدمة بواسطة شبكة طريق القرآن (MP3Quran.net - API v4).',
       contactTitle: 'الحقوق',
-      telegramLink: 'للزيارة قناة التلجرام للدكتورة وفاء عرابي'
+      telegramLink: 'لزيارة قناة التلجرام للدكتورة وفاء عرابي'
     },
     installPrompt: {
       title: 'تثبيت التطبيق',
@@ -443,6 +514,11 @@ const translations = {
       loading: 'جاري التحميل...',
       error: 'خطأ في تحميل النص',
       markAsRead: 'تم القراءة',
+      playAll: 'تشغيل الصفحة',
+      pauseAll: 'إيقاف مؤقت',
+      nextPage: 'الصفحة التالية',
+      prevPage: 'الصفحة السابقة',
+      shortcutsHint: 'المسافة: تشغيل/إيقاف مؤقت | Esc: إغلاق | الأسهم: السابق/التالي'
     },
     privacy: {
       title: 'سياسة الخصوصية',
@@ -559,3 +635,7 @@ const i18n = {
   }
 };
 
+window.i18n = i18n;
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = i18n;
+}

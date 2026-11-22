@@ -159,5 +159,18 @@ const SVGUtils = {
     ]);
     svg.style.cssText = 'width: 1rem; height: 1rem;';
     return svg;
+  },
+
+  /**
+   * Create calendar icon
+   * @returns {SVGElement} SVG element
+   */
+  createCalendarIcon() {
+    return this.createSVG('0 0 24 24', [
+      { tag: 'rect', attrs: { x: '3', y: '4', width: '18', height: '18', rx: '2', ry: '2' } },
+      { tag: 'line', attrs: { x1: '16', y1: '2', x2: '16', y2: '6' } },
+      { tag: 'line', attrs: { x1: '8', y1: '2', x2: '8', y2: '6' } },
+      { tag: 'line', attrs: { x1: '3', y1: '10', x2: '21', y2: '10' } }
+    ]);
   }
 };

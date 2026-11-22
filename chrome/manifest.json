@@ -32,10 +32,10 @@
     "extension_pages": "script-src 'self'; object-src 'self'; font-src 'self';"
   },
   "host_permissions": [
-    "https://api.alquran.cloud/*"
+    "https://api.alquran.cloud/*",
+    "https://api.mp3quran.net/*",
+    "https://api-staging.mp3quran.net/*",
+    "https://cdn.mp3quran.net/*"
   ],
-  "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; font-src 'self';"
-  },
   "default_locale": "en"
 }
