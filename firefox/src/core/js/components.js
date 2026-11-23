@@ -629,9 +629,12 @@ const UIComponents = {
     }
 
     let currentPageNumber = sectionStartPage;
-    // Auto-fit font size to fill available screen width (Hafs: lw16=270, lw24=410 => ~17px width per 1px font)
-    const availWidth = typeof window !== 'undefined' ? Math.min(window.innerWidth || 390, 460) : 390;
-    let currentFontSize = Math.min(24, Math.max(16, Math.floor((availWidth - 20) / 17.2)));
+    // Auto-fit font size so the 15-line Mushaf page fills both width and height of the viewport
+    const availW = typeof window !== 'undefined' ? Math.min(window.innerWidth || 390, 520) : 390;
+    const availH = typeof window !== 'undefined' ? (window.innerHeight || 780) - 104 : 676;
+    const sizeByWidth = 16 + (availW - 24 - 270) / 17.5;
+    const sizeByHeight = availH / (15 * 2.12);
+    const currentFontSize = Math.round(Math.min(24, Math.max(16, Math.min(sizeByWidth, sizeByHeight))) * 10) / 10;
     let currentFontFamily = 'Hafs';
 
     const toArabicDigits = (num) => {
@@ -666,11 +669,12 @@ const UIComponents = {
     }
     topBarRight.appendChild(closeBtn);
 
-    // Keep titleEl detached (Surah, Juz, and Page number are already shown on the Mushaf page)
+    // Compact Surah | Juz | Page label right next to Close button
     const titleEl = document.createElement('div');
-    titleEl.className = 'mushaf-topbar-title hidden';
+    titleEl.className = 'mushaf-topbar-title';
+    topBarRight.appendChild(titleEl);
 
-    // Left section (Icon-only Phosphor Duotone controls)
+    // Left section (Icon-only Phosphor Duotone controls: Theme, Self-Test, Audio)
     const topBarLeft = document.createElement('div');
     topBarLeft.className = 'mushaf-topbar-section';
     topBarLeft.style.cssText = 'flex-shrink: 0;';
@@ -699,20 +703,6 @@ const UIComponents = {
     const onThemeChanged = () => renderThemeIcon();
     window.addEventListener('themechanged', onThemeChanged);
 
-    const zoomOutBtn = document.createElement('button');
-    zoomOutBtn.type = 'button';
-    zoomOutBtn.className = 'btn-icon';
-    zoomOutBtn.setAttribute('aria-label', 'تصغير الخط');
-    zoomOutBtn.title = 'تصغير الخط';
-    zoomOutBtn.appendChild(SVGUtils.createZoomOutIcon());
-
-    const zoomInBtn = document.createElement('button');
-    zoomInBtn.type = 'button';
-    zoomInBtn.className = 'btn-icon';
-    zoomInBtn.setAttribute('aria-label', 'تكبير الخط');
-    zoomInBtn.title = 'تكبير الخط';
-    zoomInBtn.appendChild(SVGUtils.createZoomInIcon());
-
     const selfTestBtn = document.createElement('button');
     selfTestBtn.type = 'button';
     selfTestBtn.className = 'btn-icon mushaf-selftest-btn';
@@ -727,8 +717,6 @@ const UIComponents = {
     playAllBtn.title = 'استماع';
 
     topBarLeft.appendChild(themeBtn);
-    topBarLeft.appendChild(zoomOutBtn);
-    topBarLeft.appendChild(zoomInBtn);
     topBarLeft.appendChild(selfTestBtn);
     topBarLeft.appendChild(playAllBtn);
 
@@ -992,20 +980,6 @@ const UIComponents = {
     };
 
     // Zoom buttons
-    zoomOutBtn.addEventListener('click', async () => {
-      if (currentFontSize > 14) {
-        currentFontSize -= 2;
-        await loadAndRenderPage(currentPageNumber);
-      }
-    });
-
-    zoomInBtn.addEventListener('click', async () => {
-      if (currentFontSize < 24) {
-        currentFontSize += 2;
-        await loadAndRenderPage(currentPageNumber);
-      }
-    });
-
     // Play/Pause button
     playAllBtn.addEventListener('click', async () => {
       if (playlist.length === 0) return;
@@ -1127,8 +1101,9 @@ const UIComponents = {
           await MadinaLayout.setFontConfig(currentFontFamily, currentFontSize);
           const pageData = await MadinaLayout.renderPageData(pageNumber);
 
-          // Update Top Bar titles
-          titleEl.textContent = `صفحة ${toArabicDigits(pageNumber)} • ${pageData.surahName} • الجزء ${toArabicDigits(pageData.juzNumber)}`;
+          // Update Top Bar title in compact format: البقرة | ج1 | ص1
+          const shortSurah = (pageData.surahName || '').replace(/^سورة\s+/, '').trim();
+          titleEl.textContent = `${shortSurah} | ج${pageData.juzNumber} | ص${pageNumber}`;
 
           // Build page DOM with word tokens and double-click to play
           const pageDom = MadinaLayout.createPageDom(pageData, {

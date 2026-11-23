@@ -228,7 +228,12 @@
   box-sizing: border-box;
 }
 
-/* Page Header (Surah Name Right, Juz Name Left) */
+/* Page Header & Footer hidden inside fullscreen reader (info lives cleanly in topbar) */
+.mushaf-fullscreen-modal .mushaf-page-header,
+.mushaf-fullscreen-modal .mushaf-page-footer {
+  display: none;
+}
+
 .mushaf-page-header {
   display: flex;
   align-items: center;
@@ -375,7 +380,7 @@
   border-radius: 3px;
 }
 
-/* Page Footer (Centered Page Number) */
+/* Page Footer (no border) */
 .mushaf-page-footer {
   display: flex;
   align-items: center;
@@ -383,7 +388,7 @@
   width: 100%;
   margin-top: 4px;
   padding-top: 4px;
-  border-top: 1px solid var(--mushaf-inner-border);
+  border-top: none;
   font-size: 11px;
   color: var(--muted-fg);
 }
