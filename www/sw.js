@@ -1,4 +1,4 @@
-const CACHE_NAME = 'monthlyquran-v1.6.5';
+const CACHE_NAME = 'monthlyquran-v1.6.6';
 const urlsToCache = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const urlsToCache = [
   './core/css/components.css',
   './core/css/styles.css',
   './core/css/navigation.css',
+  './core/css/brand.css',
   './core/js/env.js',
   './core/js/constants.js',
   './core/js/utils/logger.js',
