@@ -277,7 +277,7 @@
   width: 100%;
   height: calc(var(--quran-font-size) * var(--mushaf-line-height-factor));
   direction: rtl;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Line Content Wrapper (intrinsic width so measureAndJustifyLines computes exact scaleX) */

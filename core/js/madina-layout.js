@@ -32,11 +32,11 @@
       wrap.textContent = `﴿${digits}﴾`;
       return wrap;
     }
-    const fontSize = digits.length >= 3 ? 210 : (digits.length === 2 ? 245 : 275);
+    const fontSize = digits.length >= 3 ? 310 : (digits.length === 2 ? 380 : 430);
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "ayah-marker-svg");
     svg.setAttribute("viewBox", AYAH_MARKER_VIEWBOX);
-    svg.innerHTML = `<use href="#mq-ayah-marker-001"></use><text class="ayah-marker-num" x="622" y="219" font-size="${fontSize}">${digits}</text>`;
+    svg.innerHTML = `<use href="#mq-ayah-marker-001"></use><text class="ayah-marker-num" x="622" y="230" font-size="${fontSize}">${digits}</text>`;
     wrap.appendChild(svg);
     return wrap;
   }
@@ -527,8 +527,9 @@
           return;
         }
 
-        // Exact Madina Mushaf block justification: stretch/compress each justified line to match targetWidth
-        const exactScale = Math.min(1.42, Math.max(0.75, targetWidth / measuredWidth));
+        // Exact Madina Mushaf block justification: stretch/compress every line to match targetWidth
+        const rawScale = targetWidth / measuredWidth;
+        const exactScale = Math.min(1.42, rawScale);
         lineContent.style.transformOrigin = '100% 0%';
         lineContent.style.transform = `scaleX(${exactScale.toFixed(4)})`;
       });
