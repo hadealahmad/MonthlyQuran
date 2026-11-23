@@ -1,4 +1,4 @@
-const CACHE_NAME = 'monthlyquran-v1.6.6';
+const CACHE_NAME = 'monthlyquran-v1.7.0';
 const urlsToCache = [
   './',
   './index.html',
