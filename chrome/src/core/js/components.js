@@ -629,11 +629,11 @@ const UIComponents = {
     }
 
     let currentPageNumber = sectionStartPage;
-    // Auto-fit font size so the 15-line Mushaf page fills both width and height of the viewport
+    // Auto-fit font size so all 15 lines fill the viewport with zero scrollbar clipping
     const availW = typeof window !== 'undefined' ? Math.min(window.innerWidth || 390, 520) : 390;
-    const availH = typeof window !== 'undefined' ? (window.innerHeight || 780) - 104 : 676;
+    const availH = typeof window !== 'undefined' ? (window.innerHeight || 780) - 124 : 656;
     const sizeByWidth = 16 + (availW - 24 - 270) / 17.5;
-    const sizeByHeight = availH / (15 * 2.12);
+    const sizeByHeight = availH / (15 * 2.18);
     const currentFontSize = Math.round(Math.min(24, Math.max(16, Math.min(sizeByWidth, sizeByHeight))) * 10) / 10;
     let currentFontFamily = 'Hafs';
 
