@@ -1280,3 +1280,524 @@
   background-color: hsl(var(--primary) / 0.14);
   border-color: hsl(var(--primary) / 0.35);
 }
+
+/* ==========================================================================
+   CALM DAILY WIRD DESIGN SYSTEM COMPONENTS
+   ========================================================================== */
+
+/* Inline 7-Day Week Strip */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.week-day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 12px;
+  padding: 7px 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  color: var(--fg);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.week-day-btn:hover:not(.active) {
+  background-color: var(--secondary-bg);
+}
+
+.week-day-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-fg);
+  line-height: 1.2;
+}
+
+.week-day-num {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.week-day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: transparent;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.week-day-dot.completed,
+.week-day-dot.done,
+.week-day-btn.completed .week-day-dot {
+  background-color: var(--success-bg);
+}
+
+.week-day-dot.partial,
+.week-day-btn.partial .week-day-dot {
+  background-color: hsl(var(--amber));
+}
+
+.week-day-btn.active {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  border-color: var(--primary-bg);
+}
+
+.week-day-btn.active .week-day-name {
+  color: var(--primary-fg);
+  opacity: 0.85;
+}
+
+.week-day-btn.active .week-day-dot.completed,
+.week-day-btn.active .week-day-dot.done,
+.week-day-btn.active.completed .week-day-dot {
+  background-color: var(--primary-fg);
+}
+
+.week-day-btn.is-today:not(.active) {
+  border-color: hsla(160, 60%, 40%, 0.45);
+  background-color: var(--emerald-surface);
+}
+
+/* Daily Progress Card */
+.daily-progress-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.daily-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.daily-progress-count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-fg);
+}
+
+.daily-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--secondary-bg);
+  overflow: hidden;
+}
+
+.daily-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--primary-bg), var(--success-bg));
+  transition: width 0.3s ease;
+}
+
+.daily-progress-card.all-done {
+  border-color: hsla(160, 60%, 40%, 0.4);
+  background-color: var(--emerald-surface);
+}
+
+.daily-progress-card.all-done .daily-progress-count {
+  color: var(--primary-bg);
+}
+
+/* Wird Section Headers */
+.wird-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-fg);
+  margin: 16px 0 8px;
+}
+
+[dir="rtl"] .wird-section-header {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Hero New-Memorization Card */
+.hero-task-card {
+  border-radius: 16px;
+  padding: 15px;
+  background: var(--emerald-surface);
+  border: 1px solid hsla(160, 60%, 40%, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-task-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hero-task-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.35;
+  margin: 0;
+}
+
+.hero-task-sub {
+  font-size: 12.5px;
+  color: var(--muted-fg);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.hero-task-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-task-actions .btn {
+  flex: 1;
+}
+
+.hero-task-card.completed {
+  opacity: 0.65;
+  border-color: var(--border-color);
+}
+
+/* Clean Review Rows */
+.review-row {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.2s ease;
+}
+
+.review-row:hover {
+  border-color: hsla(160, 60%, 40%, 0.45);
+}
+
+.review-row.completed {
+  opacity: 0.58;
+}
+
+.review-check-btn {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  background: transparent;
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.review-check-btn:hover {
+  border-color: var(--primary-bg);
+}
+
+.review-check-btn:active {
+  transform: scale(0.92);
+}
+
+.review-check-btn.checked {
+  background-color: var(--success-bg);
+  border-color: var(--success-bg);
+  color: #ffffff;
+}
+
+.review-check-btn svg {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.review-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.review-row-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-row-sub {
+  font-size: 12px;
+  color: var(--muted-fg);
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-row-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--amber-surface);
+  color: hsl(var(--amber));
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.review-row-badge.overdue {
+  background: hsla(0, 72%, 51%, 0.12);
+  color: var(--destructive-bg);
+}
+
+.review-row-badge.catchup {
+  background: var(--amber-surface);
+  color: hsl(var(--amber));
+}
+
+/* 7-Dot Station Indicator */
+.station-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.station-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--border-color);
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.station-dot.done {
+  background-color: var(--success-bg);
+}
+
+.station-dot.current {
+  background-color: hsl(var(--amber));
+  box-shadow: 0 0 0 2px var(--amber-surface);
+}
+
+/* 2-Step Guided Setup */
+.setup-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.setup-welcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.setup-step-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-fg);
+  margin: 14px 0 8px;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.preset-card {
+  border-radius: 14px;
+  padding: 13px;
+  background-color: var(--card-bg);
+  border: 1.5px solid var(--border-color);
+  text-align: start;
+  cursor: pointer;
+  color: var(--fg);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.preset-card:hover {
+  border-color: hsla(160, 60%, 40%, 0.45);
+}
+
+.preset-card:active {
+  transform: scale(0.985);
+}
+
+.preset-card.selected {
+  border-color: var(--primary-bg);
+  background-color: var(--emerald-surface);
+}
+
+.preset-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.3;
+}
+
+.preset-desc {
+  font-size: 11.5px;
+  color: var(--muted-fg);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.pace-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.setup-summary-card {
+  border-radius: 14px;
+  background-color: var(--emerald-surface);
+  border: 1px solid hsla(160, 60%, 40%, 0.25);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.advanced-setup-details {
+  margin: 12px 0;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 10px 14px;
+  background-color: var(--card-bg);
+}
+
+.advanced-setup-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-fg);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.advanced-setup-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-setup-details[open] summary {
+  margin-bottom: 12px;
+  color: var(--fg);
+}
+
+/* Journey Segmented Switch */
+.journey-segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--secondary-bg);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.journey-seg-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted-fg);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.journey-seg-btn:hover:not(.active) {
+  color: var(--fg);
+}
+
+.journey-seg-btn.active {
+  background-color: var(--card-bg);
+  color: var(--fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Settings Groups */
+.settings-group {
+  margin-bottom: 16px;
+}
+
+.settings-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-fg);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+  padding-inline: 2px;
+}
+
+[dir="rtl"] .settings-group-title {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.settings-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

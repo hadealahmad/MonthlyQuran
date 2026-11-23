@@ -73,8 +73,14 @@ const UI = {
   // Show a specific view
   async showView(viewId) {
     try {
-      // Tab order mirrors the bottom-nav; used to compute slide direction
-      const TAB_ORDER = ['today-view', 'progress-view', 'calendar-view', 'settings-view', 'credits-view'];
+      // Redirect legacy calendar-view to unified Journey view (calendar tab)
+      if (viewId === 'calendar-view' && !document.getElementById('calendar-view')) {
+        viewId = 'progress-view';
+        this._setJourneyTab('calendar');
+      }
+
+      // Tab order mirrors the 3-tab bottom-nav; used to compute slide direction
+      const TAB_ORDER = ['today-view', 'progress-view', 'settings-view'];
       const fromIndex = TAB_ORDER.indexOf(this.currentView);
       const toIndex   = TAB_ORDER.indexOf(viewId);
       const direction = (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex)
@@ -205,9 +211,7 @@ const UI = {
       const tabMap = {
         '1': 'today-view',
         '2': 'progress-view',
-        '3': 'calendar-view',
-        '4': 'settings-view',
-        '5': 'credits-view'
+        '3': 'settings-view'
       };
 
       if (tabMap[e.key]) {
@@ -389,6 +393,94 @@ const UI = {
 
     // Initialize surah preset handler
     this.initSurahPresetHandler();
+
+    // Initialize 2-step guided setup preset & pace cards
+    this.initGuidedSetup();
+  },
+
+  // Guided 2-step onboarding cards (Preset + Pace) synced to underlying form fields
+  initGuidedSetup() {
+    const presetGrid = document.getElementById('setup-preset-grid');
+    const paceGrid = document.getElementById('setup-pace-grid');
+    if (!presetGrid || !paceGrid || presetGrid.dataset.bound === 'true') return;
+    presetGrid.dataset.bound = 'true';
+
+    const PRESETS = {
+      juz_amma: { startPage: 582, pages: 23, nameEn: 'Juz Amma', nameAr: 'جزء عمّ' },
+      baqarah: { startPage: 2, pages: 48, nameEn: 'Surah Al-Baqarah', nameAr: 'سورة البقرة' },
+      full_quran: { startPage: 1, pages: 604, nameEn: 'Full Quran', nameAr: 'القرآن كاملًا' },
+      custom: null
+    };
+
+    let selectedPreset = 'juz_amma';
+    let selectedPace = 1;
+
+    const applySelection = () => {
+      const preset = PRESETS[selectedPreset];
+      const lang = typeof i18n !== 'undefined' ? i18n.getLanguage() : 'en';
+      const startPageInput = document.getElementById('start-page');
+      const totalUnitsInput = document.getElementById('total-units');
+      const customUnitSizeInput = document.getElementById('custom-unit-size');
+      const progressionNameInput = document.getElementById('progression-name');
+      const startDateInput = document.getElementById('start-date');
+      const unitTypeToggle = document.getElementById('unit-type-toggle');
+      const summaryTitle = document.getElementById('setup-summary-title');
+      const summaryDays = document.getElementById('setup-summary-days');
+
+      if (startDateInput && !startDateInput.value) {
+        startDateInput.value = DateUtils.getLocalDateString(new Date());
+      }
+
+      if (preset) {
+        // Ensure unit type is page
+        if (unitTypeToggle) {
+          unitTypeToggle.querySelectorAll('.toggle-option').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-value') === 'page');
+          });
+          this.updateUnitTypeDependentFields();
+        }
+        const totalUnits = Math.max(1, Math.ceil(preset.pages / selectedPace));
+        if (startPageInput) startPageInput.value = preset.startPage;
+        if (customUnitSizeInput) customUnitSizeInput.value = selectedPace;
+        if (totalUnitsInput) totalUnitsInput.value = totalUnits;
+        const name = lang === 'ar' ? preset.nameAr : preset.nameEn;
+        if (progressionNameInput) progressionNameInput.value = name;
+        this.syncUnitSizeToggleFromInput();
+
+        if (summaryTitle) summaryTitle.textContent = name;
+        if (summaryDays) {
+          summaryDays.textContent = i18n.t('setup.summaryDays', { days: String(totalUnits) });
+        }
+      } else {
+        const adv = document.getElementById('advanced-setup-details');
+        if (adv) adv.open = true;
+        const units = parseInt(totalUnitsInput?.value, 10) || 30;
+        if (summaryTitle) summaryTitle.textContent = progressionNameInput?.value || i18n.t('setup.presetCustom');
+        if (summaryDays) summaryDays.textContent = i18n.t('setup.summaryDays', { days: String(units) });
+      }
+    };
+
+    presetGrid.querySelectorAll('.preset-card').forEach(card => {
+      card.addEventListener('click', () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        presetGrid.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedPreset = card.dataset.preset || 'juz_amma';
+        applySelection();
+      });
+    });
+
+    paceGrid.querySelectorAll('.preset-card').forEach(card => {
+      card.addEventListener('click', () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        paceGrid.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedPace = parseFloat(card.dataset.pace) || 1;
+        applySelection();
+      });
+    });
+
+    applySelection();
   },
 
   // Initialize number input increment/decrement buttons
@@ -1050,6 +1142,13 @@ const UI = {
       return a.item.content_reference.localeCompare(b.item.content_reference);
     });
 
+    // Update header plan subtitle & render inline 7-day week strip
+    const subtitleEl = document.getElementById('today-plan-subtitle');
+    if (subtitleEl) {
+      subtitleEl.textContent = config.progression_name || '';
+    }
+    this._renderWeekStrip(target, normalizedToday, allItems);
+
     // Render date context banner if browsing past or future date
     this._renderDateContextBanner(target, isRealToday);
 
@@ -1079,26 +1178,148 @@ const UI = {
       if (existingBacklog) existingBacklog.remove();
     }
 
-    // Render unified task list
+    // Render grouped task list (New Today + Reviews)
     const tasksContainer = DOMCache.getElementById('today-tasks');
     if (tasksContainer) {
-      // Clear container first to prevent duplicates
-      tasksContainer.replaceChildren(); // Safe clear
-
-      // Use DocumentFragment for batch DOM updates
+      tasksContainer.replaceChildren();
       const fragment = document.createDocumentFragment();
 
       if (uniqueTasks.length === 0) {
         const empty = UIComponents.createEmptyState(i18n.t('dashboard.noItems'));
         fragment.appendChild(empty);
       } else {
-        uniqueTasks.forEach(({ item, priority, station, isCompleted, isCatchup, isOverdue, originalDueDate }) => {
-          const taskCard = UIComponents.createTaskCard(item, station, priority, isCompleted, config.unit_type, config.unit_size, config, isCatchup || false, isOverdue || false, originalDueDate || null);
-          fragment.appendChild(taskCard);
-        });
+        const PRIORITY_NEW = (window.PRIORITY && window.PRIORITY.NEW) || 1;
+        const newTasks = uniqueTasks.filter(t => t.priority === PRIORITY_NEW && !t.isOverdue && !t.isCatchup);
+        const reviewTasks = uniqueTasks.filter(t => !(t.priority === PRIORITY_NEW && !t.isOverdue && !t.isCatchup));
+
+        if (newTasks.length > 0) {
+          const newHdr = document.createElement('div');
+          newHdr.className = 'wird-section-header';
+          const newLabel = document.createElement('span');
+          newLabel.textContent = i18n.t('today.newSection');
+          const newCount = document.createElement('span');
+          newCount.textContent = String(newTasks.length);
+          newHdr.appendChild(newLabel);
+          newHdr.appendChild(newCount);
+          fragment.appendChild(newHdr);
+
+          newTasks.forEach(({ item, priority, station, isCompleted, isCatchup, isOverdue, originalDueDate }) => {
+            fragment.appendChild(UIComponents.createTaskCard(item, station, priority, isCompleted, config.unit_type, config.unit_size, config, isCatchup || false, isOverdue || false, originalDueDate || null));
+          });
+        }
+
+        if (reviewTasks.length > 0) {
+          const revHdr = document.createElement('div');
+          revHdr.className = 'wird-section-header';
+          const revLabel = document.createElement('span');
+          revLabel.textContent = i18n.t('today.reviewsSection');
+          const revCount = document.createElement('span');
+          revCount.textContent = String(reviewTasks.length);
+          revHdr.appendChild(revLabel);
+          revHdr.appendChild(revCount);
+          fragment.appendChild(revHdr);
+
+          reviewTasks.forEach(({ item, priority, station, isCompleted, isCatchup, isOverdue, originalDueDate }) => {
+            fragment.appendChild(UIComponents.createTaskCard(item, station, priority, isCompleted, config.unit_type, config.unit_size, config, isCatchup || false, isOverdue || false, originalDueDate || null));
+          });
+        }
       }
 
       tasksContainer.appendChild(fragment);
+    }
+  },
+
+  // Render inline 7-day week strip on Today view
+  _renderWeekStrip(selectedDate, normalizedToday, allItems) {
+    const strip = document.getElementById('week-strip');
+    if (!strip) return;
+
+    // Collect dates that have at least one completed review
+    const completedDates = new Set();
+    if (Array.isArray(allItems)) {
+      allItems.forEach(item => {
+        if (Array.isArray(item.reviews_completed)) {
+          item.reviews_completed.forEach(key => {
+            const idx = key.indexOf('-');
+            if (idx > 0) completedDates.add(key.slice(idx + 1));
+          });
+        }
+      });
+    }
+
+    const lang = typeof i18n !== 'undefined' ? i18n.getLanguage() : 'en';
+    const dayLettersEn = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const dayLettersAr = ['أح', 'إث', 'ثل', 'أر', 'خم', 'جم', 'سب'];
+    const dayLabels = lang === 'ar' ? dayLettersAr : dayLettersEn;
+
+    const selectedStr = DateUtils.getLocalDateString(selectedDate);
+    const todayStr = DateUtils.getLocalDateString(normalizedToday);
+
+    // Center the 7-day window: 4 days before today through 2 days ahead (or centered on selected if outside)
+    const diffFromToday = DateUtils.daysDifference(selectedDate, normalizedToday);
+    const anchorDate = (diffFromToday < -4 || diffFromToday > 2) ? selectedDate : normalizedToday;
+    const startOffset = (diffFromToday < -4 || diffFromToday > 2) ? -3 : -4;
+
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(anchorDate);
+      d.setDate(d.getDate() + startOffset + i);
+      const dStr = DateUtils.getLocalDateString(d);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'week-day-btn';
+      if (dStr === selectedStr) btn.classList.add('active');
+      if (dStr === todayStr) btn.classList.add('is-today');
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'week-day-name';
+      nameSpan.textContent = dayLabels[d.getDay()];
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'week-day-num';
+      numSpan.textContent = String(d.getDate());
+
+      const dot = document.createElement('span');
+      dot.className = 'week-day-dot';
+      if (completedDates.has(dStr)) {
+        dot.classList.add('has-activity');
+      }
+
+      btn.appendChild(nameSpan);
+      btn.appendChild(numSpan);
+      btn.appendChild(dot);
+
+      btn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        this.currentDate = new Date(d);
+        await this.renderTodayView(new Date(d));
+      });
+
+      fragment.appendChild(btn);
+    }
+
+    strip.replaceChildren();
+    strip.appendChild(fragment);
+  },
+
+  // Switch between Progress and Calendar tabs inside unified Journey view
+  _setJourneyTab(tabName) {
+    const progressPanel = document.getElementById('journey-progress-panel');
+    const calendarPanel = document.getElementById('journey-calendar-panel');
+    const seg = document.getElementById('journey-segmented');
+    if (!progressPanel || !calendarPanel) return;
+
+    const isCal = tabName === 'calendar';
+    progressPanel.classList.toggle('hidden', isCal);
+    calendarPanel.classList.toggle('hidden', !isCal);
+    if (seg) {
+      seg.querySelectorAll('.journey-seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.journeyTab === tabName);
+      });
+    }
+    if (isCal && window.Calendar && typeof Calendar.initAsView === 'function') {
+      Calendar.initAsView();
     }
   },
 
@@ -1732,6 +1953,34 @@ const UI = {
 
   // Initialize UI event listeners
   initEventListeners() {
+    // Journey segmented switch (Progress | Calendar)
+    const journeySeg = document.getElementById('journey-segmented');
+    if (journeySeg) {
+      journeySeg.addEventListener('click', (e) => {
+        const btn = e.target.closest('.journey-seg-btn');
+        if (!btn) return;
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        this._setJourneyTab(btn.dataset.journeyTab || 'progress');
+      });
+    }
+
+    // Settings -> About & Credits navigation
+    const creditsBtn = document.getElementById('settings-credits-btn');
+    if (creditsBtn) {
+      creditsBtn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        await this.showView('credits-view');
+      });
+    }
+
+    const creditsBackBtn = document.getElementById('credits-back-btn');
+    if (creditsBackBtn) {
+      creditsBackBtn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        await this.showView('settings-view');
+      });
+    }
+
     // Setup form submission
     const setupForm = DOMCache.getElementById('setup-form');
     if (setupForm) {

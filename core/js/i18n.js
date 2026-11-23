@@ -33,7 +33,26 @@ const translations = {
       unitSizeCustomPlaceholder: 'e.g. 4',
       unitsPerStep: 'Units per Step',
       unitsPerStepDescription: 'Each task covers this many units',
-      totalUnitsDescription: 'Total number of units in this progression'
+      totalUnitsDescription: 'Total number of units in this progression',
+      step1Title: '1. What do you want to memorize?',
+      step2Title: '2. Choose your daily pace',
+      presetJuzAmma: 'Juz Amma',
+      presetJuzAmmaDesc: 'Pages 582–604 (23p)',
+      presetBaqarah: 'Al-Baqarah',
+      presetBaqarahDesc: 'Pages 2–49 (48p)',
+      presetFullQuran: 'Full Quran',
+      presetFullQuranDesc: 'Start from Page 1',
+      presetCustom: 'Custom Plan',
+      presetCustomDesc: 'Choose unit & range',
+      paceHalf: '½ page',
+      paceHalfDesc: 'Gentle',
+      paceOne: '1 page',
+      paceOneDesc: 'Balanced',
+      paceTwo: '2 pages',
+      paceTwoDesc: 'Intensive',
+      advancedOptions: 'Customize plan details',
+      summaryDays: '{{days}} days • starts today',
+      summaryMeta: 'Automatic 7-station review schedule'
     },
     dashboard: {
       newMemorization: 'New Memorization',
@@ -49,19 +68,33 @@ const translations = {
     },
     nav: {
       today: 'Today',
+      journey: 'Journey',
       progress: 'Progress',
       calendar: 'Calendar',
       settings: 'Settings',
       credits: 'Credits'
     },
     today: {
+      title: "Today's Wird",
       stats: '{{total}} tasks today, {{completed}} completed',
+      dailyProgress: 'Daily Progress',
+      doneCount: '{{completed}} of {{total}} done',
+      allDone: 'All done for today!',
+      newSection: 'New Today',
+      reviewsSection: 'Reviews',
+      openMushaf: 'Open Mushaf',
+      markDone: 'Mark Done',
+      done: 'Done ✓',
       priorityNew: 'New',
       priorityYesterday: 'Yesterday',
       prioritySpaced: 'Review',
       readText: 'Read',
       viewingDate: 'Viewing schedule: {{date}}',
       returnToToday: 'Return to Today'
+    },
+    reader: {
+      selfTest: 'Self-Test',
+      selfTestHint: 'Tap blurred words to reveal'
     },
     progress: {
       title: 'Memorization Progress',
@@ -97,7 +130,13 @@ const translations = {
       exportData: 'Export Data',
       importData: 'Import Data',
       enableHaptics: 'Device Vibration',
-      enableTransitions: 'View Transitions'
+      enableTransitions: 'View Transitions',
+      appearanceGroup: 'Appearance',
+      readingAudioGroup: 'Reading & Audio',
+      remindersGroup: 'Daily Reminders',
+      dataGroup: 'Data & Backup',
+      aboutGroup: 'About',
+      aboutCredits: 'About & Algorithm Credits'
     },
     calendar: {
       close: 'Close',
@@ -302,7 +341,26 @@ const translations = {
       unitSizeCustomPlaceholder: 'مثال 4',
       unitsPerStep: 'الوحدات لكل خطوة',
       unitsPerStepDescription: 'كل مهمة تغطي هذا العدد من الوحدات',
-      totalUnitsDescription: 'إجمالي عدد الوحدات في هذا التقدم'
+      totalUnitsDescription: 'إجمالي عدد الوحدات في هذا التقدم',
+      step1Title: '١. ماذا تريد أن تحفظ؟',
+      step2Title: '٢. اختر وتيرة الحفظ اليومية',
+      presetJuzAmma: 'جزء عمّ',
+      presetJuzAmmaDesc: 'ص ٥٨٢–٦٠٤ (٢٣ صفحة)',
+      presetBaqarah: 'سورة البقرة',
+      presetBaqarahDesc: 'ص ٢–٤٩ (٤٨ صفحة)',
+      presetFullQuran: 'القرآن كاملًا',
+      presetFullQuranDesc: 'ابدأ من الصفحة ١',
+      presetCustom: 'خطة مخصصة',
+      presetCustomDesc: 'اختر الوحدة والصفحات',
+      paceHalf: 'نصف صفحة',
+      paceHalfDesc: 'هادئة',
+      paceOne: 'صفحة واحدة',
+      paceOneDesc: 'متوازنة',
+      paceTwo: 'صفحتان',
+      paceTwoDesc: 'مكثفة',
+      advancedOptions: 'تخصيص تفاصيل الخطة',
+      summaryDays: '{{days}} يومًا • يبدأ اليوم',
+      summaryMeta: 'جدول مراجعة تلقائي من ٧ محطات'
     },
     dashboard: {
       newMemorization: 'الحفظ الجديد',
@@ -318,19 +376,33 @@ const translations = {
     },
     nav: {
       today: 'اليوم',
+      journey: 'مسيرتي',
       progress: 'التقدم',
       calendar: 'التقويم',
       settings: 'الإعدادات',
       credits: 'الخوارزمية'
     },
     today: {
+      title: 'وِرد اليوم',
       stats: '{{total}} مهمة اليوم، {{completed}} مكتملة',
+      dailyProgress: 'إنجاز اليوم',
+      doneCount: '{{completed}} من {{total}} مكتمل',
+      allDone: 'أتممت وِرد اليوم!',
+      newSection: 'الحفظ الجديد',
+      reviewsSection: 'المراجعة',
+      openMushaf: 'افتح المصحف',
+      markDone: 'تم الحفظ',
+      done: 'مكتمل ✓',
       priorityNew: 'جديد',
       priorityYesterday: 'أمس',
       prioritySpaced: 'مراجعة',
       readText: 'قراءة',
       viewingDate: 'عرض جدول: {{date}}',
       returnToToday: 'العودة إلى اليوم'
+    },
+    reader: {
+      selfTest: 'اختبار الحفظ',
+      selfTestHint: 'اضغط على الكلمات المخفية لإظهارها'
     },
     progress: {
       title: 'تقدم الحفظ',
@@ -366,7 +438,13 @@ const translations = {
       exportData: 'تصدير البيانات',
       importData: 'استيراد البيانات',
       enableHaptics: 'اهتزاز الجهاز',
-      enableTransitions: 'انتقالات العرض'
+      enableTransitions: 'انتقالات العرض',
+      appearanceGroup: 'المظهر واللغة',
+      readingAudioGroup: 'القراءة والتلاوة',
+      remindersGroup: 'التنبيهات اليومية',
+      dataGroup: 'البيانات والنسخ الاحتياطي',
+      aboutGroup: 'عن التطبيق',
+      aboutCredits: 'عن الخوارزمية والحقوق'
     },
     calendar: {
       close: 'إغلاق',

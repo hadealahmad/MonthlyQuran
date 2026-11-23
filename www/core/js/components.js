@@ -83,35 +83,27 @@ const UIComponents = {
     };
   },
 
-  // Create a task card with priority badge
-  createTaskCard(item, stationNumber = null, priority = 1, isCompleted = false, unitType = 'page', unitSize = null, config = null, isCatchup = false, isOverdue = false, originalDueDate = null) {
-    const card = document.createElement('div');
-    card.className = 'schedule-item';
-    card.dataset.itemId = item.id;
-
-    // Use current date from UI context (using local date)
-    const currentDate = window.UI && window.UI.currentDate
-      ? DateUtils.getLocalDateString(window.UI.currentDate)
-      : DateUtils.getLocalDateString(new Date());
-
-    // stationNumber or default to 1 for checking completion
-    const station = stationNumber || 1;
-    // isCompleted is now passed as an argument to avoid async calls during rendering
-
-    if (isCompleted) {
-      card.classList.add('completed');
+  // Build 7-dot station progress indicator
+  createStationDots(stationNumber = 1, isCompleted = false) {
+    const dots = document.createElement('div');
+    dots.className = 'station-dots';
+    const station = Math.max(1, Math.min(7, stationNumber || 1));
+    dots.title = i18n.t(`stations.${station}`);
+    for (let s = 1; s <= 7; s++) {
+      const dot = document.createElement('span');
+      dot.className = 'station-dot';
+      if (s < station || (s === station && isCompleted)) {
+        dot.classList.add('done');
+      } else if (s === station) {
+        dot.classList.add('current');
+      }
+      dots.appendChild(dot);
     }
+    return dots;
+  },
 
-    const content = document.createElement('div');
-    content.className = 'schedule-item-content';
-
-    const info = document.createElement('div');
-    info.className = 'schedule-item-info';
-
-    const title = document.createElement('h3');
-    title.className = 'schedule-item-title';
-
-    // Dynamic title: show page range when unit_size > 1 (e.g. "Page 1–4½"), else single unit label
+  // Resolve clean display title for a task item
+  _resolveTaskTitle(item, unitSize = null, config = null) {
     if (item.id && item.id.startsWith('item-')) {
       const parts = item.id.split('-');
       if (parts.length >= 3) {
@@ -122,194 +114,217 @@ const UIComponents = {
           if (idUnitType === 'page' && size > 1 && config && config.start_page != null) {
             const startPage = (config.start_page || 1) + (itemNumber - 1) * size;
             const endPage = startPage + size;
-            title.textContent = Algorithm.formatPageRangeLabel(idUnitType, startPage, endPage);
-          } else {
-            const actualNumber = typeof Algorithm.calculateActualUnitNumber === 'function'
-              ? Algorithm.calculateActualUnitNumber(idUnitType, itemNumber, config)
-              : itemNumber;
-            title.textContent = Algorithm.formatContentReference(idUnitType, actualNumber, config);
+            return Algorithm.formatPageRangeLabel(idUnitType, startPage, endPage);
           }
-        } else {
-          title.textContent = item.content_reference;
+          const actualNumber = typeof Algorithm.calculateActualUnitNumber === 'function'
+            ? Algorithm.calculateActualUnitNumber(idUnitType, itemNumber, config)
+            : itemNumber;
+          return Algorithm.formatContentReference(idUnitType, actualNumber, config);
         }
-      } else {
-        title.textContent = item.content_reference;
       }
-    } else {
-      title.textContent = item.content_reference;
     }
-    info.appendChild(title);
-
-    const meta = document.createElement('div');
-    meta.className = 'schedule-item-meta';
-
-    // Priority / type badge
-    const badge = document.createElement('span');
-
-    if (isOverdue) {
-      badge.className = 'priority-badge priority-overdue';
-      badge.textContent = i18n.t('backlog.overdueBadge');
-    } else if (isCatchup) {
-      badge.className = 'priority-badge priority-catchup';
-      badge.textContent = i18n.t('backlog.catchupBadge');
-    } else {
-      let priorityClass = 'priority-spaced';
-      let priorityText = i18n.t('today.prioritySpaced');
-
-      const PRIORITY_NEW = (window.PRIORITY && window.PRIORITY.NEW) || 1;
-      const PRIORITY_YESTERDAY = (window.PRIORITY && window.PRIORITY.YESTERDAY) || 2;
-
-      if (priority === PRIORITY_NEW) {
-        priorityClass = 'priority-new';
-        priorityText = i18n.t('today.priorityNew');
-      } else if (priority === PRIORITY_YESTERDAY) {
-        priorityClass = 'priority-yesterday';
-        priorityText = i18n.t('today.priorityYesterday');
-      }
-
-      badge.className = `priority-badge ${priorityClass}`;
-      badge.textContent = priorityText;
-    }
-    meta.appendChild(badge);
-
-    // Station label
-    const stationLabel = document.createElement('span');
-    stationLabel.className = 'station-label';
-    stationLabel.textContent = i18n.t(`stations.${station}`);
-    meta.appendChild(stationLabel);
-
-    info.appendChild(meta);
-    content.appendChild(info);
-
-    const actions = document.createElement('div');
-    actions.className = 'schedule-item-actions';
-
-    // Checkbox
-    const checkbox = document.createElement('button');
-    checkbox.type = 'button';
-    checkbox.className = `checkbox ${isCompleted ? 'checked' : ''}`;
-    checkbox.disabled = false;
-    checkbox.tabIndex = 0;
-    const ariaLabel = isCompleted ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete');
-    checkbox.setAttribute('aria-label', ariaLabel);
-
-    // Use SVG utils instead of innerHTML
-    if (typeof SVGUtils !== 'undefined') {
-      const svgIcon = isCompleted ? SVGUtils.createCheckboxChecked() : SVGUtils.createCheckboxUnchecked();
-      checkbox.appendChild(svgIcon);
-    } else {
-      checkbox.textContent = isCompleted ? '✓' : '';
-    }
-
-    // Use arrow function to preserve context
-    checkbox.addEventListener('click', async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      // Ensure Storage is available and has the method
-      if (!Storage || typeof Storage.isReviewCompleted !== 'function') {
-        Logger.error('Storage not available or missing method');
-        return;
-      }
-
-      // Determine current completion status for animation
-      const uiDate = window.UI && window.UI.currentDate ? window.UI.currentDate : new Date();
-      const currentDateStr = DateUtils.getLocalDateString(uiDate);
-      const station = stationNumber || 1;
-      // For overdue/catch-up tasks, check completion against the original due date
-      const checkDate = (isOverdue || isCatchup) && originalDueDate ? originalDueDate : currentDateStr;
-      const currentlyCompleted = await Storage.isReviewCompleted(item.id, station, checkDate);
-
-      // Add appropriate animation class
-      if (currentlyCompleted) {
-        card.classList.add('unchecking');
-      } else {
-        card.classList.add('checking');
-      }
-
-      // Wait for animation to complete
-      setTimeout(async () => {
-        // For overdue/catch-up tasks, use the original due date as the review key
-        // so detectOverdueReviews properly recognizes it as completed
-        const reviewDate = (isOverdue || isCatchup) && originalDueDate ? originalDueDate : currentDateStr;
-
-        if (currentlyCompleted) {
-          if (typeof HapticsService !== 'undefined') HapticsService.light();
-          await Storage.unmarkReviewComplete(item.id, station, reviewDate);
-          if (isCatchup) {
-            await Storage.unmarkBacklogItemComplete(item.id, station, currentDateStr);
-            Algorithm.clearScheduleCache();
-          }
-        } else {
-          if (typeof HapticsService !== 'undefined') HapticsService.success();
-          await Storage.markReviewComplete(item.id, station, reviewDate);
-          if (isCatchup) {
-            await Storage.markBacklogItemComplete(item.id, station, currentDateStr);
-            Algorithm.clearScheduleCache();
-          }
-        }
-
-        // Re-render the view, preserving the current date context
-        if (window.UI && window.UI.renderTodayView) {
-          await window.UI.renderTodayView(uiDate);
-        }
-      }, 300); // 300ms matches CSS transition duration
-    });
-
-    // Add checkbox first
-    actions.appendChild(checkbox);
-
-    // Read icon button (available for all tasks)
-    const pageRange = this.resolveTaskPageRange(item, unitType, unitSize, config);
-    if (pageRange && pageRange.startPage >= 1 && pageRange.startPage <= 604) {
-      const readIconBtn = document.createElement('button');
-      readIconBtn.type = 'button';
-      readIconBtn.className = 'btn-icon';
-      readIconBtn.setAttribute('aria-label', i18n.t('today.readText'));
-      readIconBtn.title = i18n.t('today.readText');
-      readIconBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        UIComponents.showReadingModal(item.id, station, currentDate, pageRange.startPage, unitType, pageRange.pageSpan, pageRange.endPage);
-      });
-
-      // Add book icon
-      if (typeof SVGUtils !== 'undefined') {
-        const bookIcon = SVGUtils.createBookIcon();
-        bookIcon.style.cssText = 'width: 1.25rem; height: 1.25rem;';
-        readIconBtn.appendChild(bookIcon);
-      } else {
-        readIconBtn.textContent = '📖';
-      }
-
-      // Insert before checkbox (so it appears on the left in LTR, right in RTL)
-      actions.insertBefore(readIconBtn, checkbox);
-    }
-
-    content.appendChild(actions);
-    card.appendChild(content);
-
-    return card;
+    return item.content_reference;
   },
 
-  // Create quick stats component
+  // Shared toggle-completion handler for both Hero and Review cards
+  async _toggleTaskCompletion(card, item, stationNumber, isOverdue, isCatchup, originalDueDate) {
+    if (!Storage || typeof Storage.isReviewCompleted !== 'function') {
+      Logger.error('Storage not available or missing method');
+      return;
+    }
+
+    const uiDate = window.UI && window.UI.currentDate ? window.UI.currentDate : new Date();
+    const currentDateStr = DateUtils.getLocalDateString(uiDate);
+    const station = stationNumber || 1;
+    const checkDate = (isOverdue || isCatchup) && originalDueDate ? originalDueDate : currentDateStr;
+    const currentlyCompleted = await Storage.isReviewCompleted(item.id, station, checkDate);
+
+    card.classList.add(currentlyCompleted ? 'unchecking' : 'checking');
+
+    setTimeout(async () => {
+      const reviewDate = (isOverdue || isCatchup) && originalDueDate ? originalDueDate : currentDateStr;
+      if (currentlyCompleted) {
+        if (typeof HapticsService !== 'undefined') HapticsService.light();
+        await Storage.unmarkReviewComplete(item.id, station, reviewDate);
+        if (isCatchup) {
+          await Storage.unmarkBacklogItemComplete(item.id, station, currentDateStr);
+          Algorithm.clearScheduleCache();
+        }
+      } else {
+        if (typeof HapticsService !== 'undefined') HapticsService.success();
+        await Storage.markReviewComplete(item.id, station, reviewDate);
+        if (isCatchup) {
+          await Storage.markBacklogItemComplete(item.id, station, currentDateStr);
+          Algorithm.clearScheduleCache();
+        }
+      }
+
+      if (window.UI && window.UI.renderTodayView) {
+        await window.UI.renderTodayView(uiDate);
+      }
+    }, 220);
+  },
+
+  // Create a task card (Hero card for New Today, clean row for Reviews)
+  createTaskCard(item, stationNumber = null, priority = 1, isCompleted = false, unitType = 'page', unitSize = null, config = null, isCatchup = false, isOverdue = false, originalDueDate = null) {
+    const currentDate = window.UI && window.UI.currentDate
+      ? DateUtils.getLocalDateString(window.UI.currentDate)
+      : DateUtils.getLocalDateString(new Date());
+    const station = stationNumber || 1;
+    const titleText = this._resolveTaskTitle(item, unitSize, config);
+    const pageRange = this.resolveTaskPageRange(item, unitType, unitSize, config);
+    const hasReader = Boolean(pageRange && pageRange.startPage >= 1 && pageRange.startPage <= 604);
+    const PRIORITY_NEW = (window.PRIORITY && window.PRIORITY.NEW) || 1;
+    const isHeroNew = priority === PRIORITY_NEW && !isOverdue && !isCatchup;
+
+    const openReader = () => {
+      if (hasReader) {
+        UIComponents.showReadingModal(item.id, station, currentDate, pageRange.startPage, unitType, pageRange.pageSpan, pageRange.endPage);
+      }
+    };
+
+    // 1. Hero Card for New Today
+    if (isHeroNew) {
+      const card = document.createElement('div');
+      card.className = `hero-task-card schedule-item${isCompleted ? ' completed' : ''}`;
+      card.dataset.itemId = item.id;
+
+      const top = document.createElement('div');
+      top.className = 'hero-task-top';
+
+      const info = document.createElement('div');
+      const title = document.createElement('h3');
+      title.className = 'hero-task-title';
+      title.textContent = titleText;
+      info.appendChild(title);
+
+      const sub = document.createElement('div');
+      sub.className = 'hero-task-sub';
+      sub.textContent = i18n.t(`stations.${station}`);
+      info.appendChild(sub);
+
+      top.appendChild(info);
+      top.appendChild(this.createStationDots(station, isCompleted));
+      card.appendChild(top);
+
+      const actions = document.createElement('div');
+      actions.className = 'hero-task-actions';
+
+      if (hasReader) {
+        const readBtn = document.createElement('button');
+        readBtn.type = 'button';
+        readBtn.className = 'btn btn-primary btn-sm';
+        readBtn.textContent = i18n.t('today.openMushaf');
+        readBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openReader();
+        });
+        actions.appendChild(readBtn);
+      }
+
+      const doneBtn = document.createElement('button');
+      doneBtn.type = 'button';
+      doneBtn.className = `btn btn-sm ${isCompleted ? 'btn-outline' : 'btn-outline'}`;
+      doneBtn.textContent = isCompleted ? i18n.t('today.done') : i18n.t('today.markDone');
+      doneBtn.setAttribute('aria-label', isCompleted ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete'));
+      doneBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this._toggleTaskCompletion(card, item, station, isOverdue, isCatchup, originalDueDate);
+      });
+      actions.appendChild(doneBtn);
+
+      card.appendChild(actions);
+      return card;
+    }
+
+    // 2. Clean Review Row (tap row to open Mushaf, tap circle to check off)
+    const row = document.createElement('div');
+    row.className = `review-row schedule-item${isCompleted ? ' completed' : ''}`;
+    row.dataset.itemId = item.id;
+
+    if (hasReader) {
+      row.addEventListener('click', () => openReader());
+    }
+
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.className = `review-check-btn checkbox${isCompleted ? ' checked' : ''}`;
+    checkBtn.setAttribute('aria-label', isCompleted ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete'));
+    if (isCompleted) {
+      checkBtn.textContent = '✓';
+    }
+    checkBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this._toggleTaskCompletion(row, item, station, isOverdue, isCatchup, originalDueDate);
+    });
+    row.appendChild(checkBtn);
+
+    const info = document.createElement('div');
+    info.className = 'review-row-info';
+
+    const title = document.createElement('h3');
+    title.className = 'review-row-title';
+    title.textContent = titleText;
+    info.appendChild(title);
+
+    const sub = document.createElement('div');
+    sub.className = 'review-row-sub';
+    if (isOverdue) {
+      const badge = document.createElement('span');
+      badge.className = 'review-row-badge priority-overdue';
+      badge.textContent = i18n.t('backlog.overdueBadge');
+      sub.appendChild(badge);
+      sub.appendChild(document.createTextNode(' · ' + i18n.t(`stations.${station}`)));
+    } else if (isCatchup) {
+      const badge = document.createElement('span');
+      badge.className = 'review-row-badge priority-catchup';
+      badge.textContent = i18n.t('backlog.catchupBadge');
+      sub.appendChild(badge);
+      sub.appendChild(document.createTextNode(' · ' + i18n.t(`stations.${station}`)));
+    } else {
+      sub.textContent = i18n.t(`stations.${station}`);
+    }
+    info.appendChild(sub);
+    row.appendChild(info);
+
+    row.appendChild(this.createStationDots(station, isCompleted));
+
+    return row;
+  },
+
+  // Create daily progress card with smooth bar
   createQuickStats(total, completed) {
-    const stats = document.createElement('div');
-    stats.className = 'quick-stats';
+    const card = document.createElement('div');
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+    const allDone = total > 0 && completed === total;
+    card.className = `daily-progress-card${allDone ? ' all-done' : ''}`;
 
-    const content = document.createElement('div');
-    content.className = 'quick-stats-content';
+    const header = document.createElement('div');
+    header.className = 'daily-progress-header';
 
-    const text = document.createElement('div');
-    text.className = 'quick-stats-text';
-    const statsText = i18n.t('today.stats', { total, completed });
-    // Use textContent instead of innerHTML for safety
-    text.textContent = statsText.replace(/\{\{total\}\}/g, total).replace(/\{\{completed\}\}/g, completed);
+    const label = document.createElement('strong');
+    label.textContent = allDone ? i18n.t('today.allDone') : i18n.t('today.dailyProgress');
+    header.appendChild(label);
 
-    content.appendChild(text);
-    stats.appendChild(content);
+    const count = document.createElement('span');
+    count.className = 'daily-progress-count';
+    count.textContent = i18n.t('today.doneCount', { total: String(total), completed: String(completed) });
+    header.appendChild(count);
 
-    return stats;
+    card.appendChild(header);
+
+    const track = document.createElement('div');
+    track.className = 'daily-progress-track';
+    const fill = document.createElement('div');
+    fill.className = 'daily-progress-fill';
+    fill.style.width = `${pct}%`;
+    track.appendChild(fill);
+    card.appendChild(track);
+
+    return card;
   },
 
   // Create progress timeline item
@@ -739,6 +754,12 @@ const UIComponents = {
     zoomInBtn.textContent = 'A+';
     zoomInBtn.title = 'تكبير الخط';
 
+    const selfTestBtn = document.createElement('button');
+    selfTestBtn.type = 'button';
+    selfTestBtn.className = 'btn btn-outline btn-sm mushaf-selftest-btn';
+    selfTestBtn.textContent = (typeof i18n !== 'undefined' ? i18n.t('reader.selfTest') : 'Self-Test');
+    selfTestBtn.title = (typeof i18n !== 'undefined' ? i18n.t('reader.selfTestHint') : 'Tap blurred words to reveal');
+
     const playAllBtn = document.createElement('button');
     playAllBtn.type = 'button';
     playAllBtn.className = 'btn btn-primary btn-sm reading-audio-btn';
@@ -747,6 +768,7 @@ const UIComponents = {
     topBarLeft.appendChild(themeBtn);
     topBarLeft.appendChild(zoomOutBtn);
     topBarLeft.appendChild(zoomInBtn);
+    topBarLeft.appendChild(selfTestBtn);
     topBarLeft.appendChild(playAllBtn);
 
     topBar.appendChild(topBarRight);
@@ -778,6 +800,22 @@ const UIComponents = {
 
     const pageContainer = document.createElement('div');
     pageContainer.className = 'mushaf-page-wrapper';
+
+    // Self-Test Blur Mode handler (tap any blurred word/ayah to reveal)
+    selfTestBtn.addEventListener('click', () => {
+      if (typeof HapticsService !== 'undefined') HapticsService.selection();
+      const active = pageContainer.classList.toggle('mushaf-blur-mode');
+      selfTestBtn.classList.toggle('active', active);
+      pageContainer.querySelectorAll('.revealed').forEach(el => el.classList.remove('revealed'));
+    });
+
+    pageContainer.addEventListener('click', (e) => {
+      if (!pageContainer.classList.contains('mushaf-blur-mode')) return;
+      const target = e.target.closest('.mushaf-word, .word, .ayah-text, span');
+      if (target && pageContainer.contains(target)) {
+        target.classList.toggle('revealed');
+      }
+    });
     viewport.appendChild(pageContainer);
     modal.appendChild(viewport);
 

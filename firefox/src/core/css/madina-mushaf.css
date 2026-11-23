@@ -31,9 +31,9 @@
 /* Dark mode theme adaptations */
 [data-theme="dark"] {
   --mushaf-modal-bg: var(--bg);
-  --mushaf-page-bg: hsl(222.2 84% 6.5%);
+  --mushaf-page-bg: hsl(192 24% 9.5%);
   --mushaf-page-border: var(--border-color);
-  --mushaf-inner-border: hsl(217.2 32.6% 24%);
+  --mushaf-inner-border: hsl(190 18% 22%);
   --mushaf-text-color: var(--fg);
   --mushaf-accent-gold: #e5c07b;
   --mushaf-gold-glow: rgba(229, 192, 123, 0.35);
@@ -491,4 +491,26 @@
   .mushaf-tip-text {
     display: none;
   }
+}
+
+/* Self-Test Blur Mode */
+.mushaf-blur-mode .mushaf-word,
+.mushaf-blur-mode .quran-word,
+.mushaf-blur-mode .ayah-text,
+.mushaf-blur-mode .word {
+  filter: blur(6px);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mushaf-blur-mode .revealed {
+  filter: none !important;
+}
+
+.mushaf-selftest-btn.active {
+  background-color: var(--primary-bg);
+  color: var(--primary-fg);
+  border-color: var(--primary-bg);
 }
