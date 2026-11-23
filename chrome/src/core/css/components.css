@@ -1971,6 +1971,17 @@
   display: none !important;
 }
 
+/* RTL back arrow direction on Credits & Privacy headers */
+[dir="rtl"] #credits-back-btn .icon,
+[dir="rtl"] #privacy-back-btn .icon {
+  transform: scaleX(-1);
+}
+
+/* Keep select text clear of dropdown chevron in both RTL and LTR */
+.select-input {
+  padding-inline-end: 2.25rem;
+}
+
 .streak-pill {
   background-color: var(--card-bg);
   color: var(--fg);

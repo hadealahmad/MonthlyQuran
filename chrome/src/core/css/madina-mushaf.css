@@ -524,11 +524,9 @@
   }
 }
 
-/* Self-Test Blur Mode */
+/* Self-Test Blur Mode (blur individual words so tapping any word reveals it cleanly) */
 .mushaf-blur-mode .mushaf-word,
 .mushaf-blur-mode .quran-word,
-.mushaf-blur-mode .quran-part,
-.mushaf-blur-mode .ayah-text,
 .mushaf-blur-mode .word {
   filter: blur(6px);
   cursor: pointer;

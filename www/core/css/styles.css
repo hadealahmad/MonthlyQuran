@@ -40,6 +40,7 @@ body {
   min-height: 100vh;
 }
 
+.hidden,
 .view.hidden {
   display: none !important;
 }
