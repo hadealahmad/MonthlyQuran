@@ -223,7 +223,7 @@
         return this.manifest;
       }
 
-      const paths = this._buildDbPaths(datasetName, 'manifest.json');
+      const paths = this._buildDbPaths(datasetName, 'db-meta.json');
 
       let lastError = null;
       for (const manifestPath of paths) {
