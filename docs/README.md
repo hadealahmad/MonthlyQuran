@@ -1,7 +1,7 @@
 # MonthlyQuran Documentation
 
 A multi-platform Quran memorization tracker built on a 7-station spaced repetition algorithm.
-**Current version:** 1.6.5 · **Stack:** Vanilla JS (ES6, no framework), CSS custom properties, Capacitor 8.
+**Current version:** 1.7.0 · **Stack:** Vanilla JS (ES6, no framework), CSS custom properties, 15-line Madina Mushaf engine, Capacitor 8.
 
 ## Documentation Map
 
@@ -26,28 +26,29 @@ docs/
     └── STYLING.md            Theme system, design tokens, typography, i18n/RTL
 ```
 
-## Project Structure (as of v1.6.5)
+## Project Structure (as of v1.7.0)
 
 ```
 /
-├── index.html              # PWA entry point (root-level shell for web)
 ├── core/                   # ★ SINGLE SOURCE OF TRUTH — all shared code
 │   ├── js/                 #   app, algorithm, storage, ui, calendar, backlog,
 │   │   │                   #   dialog, components, constants, i18n, theme,
-│   │   │                   #   quran-api, env
+│   │   │                   #   quran-api, madina-layout, env
 │   │   ├── adapter/        #   storage.js + notifications.js platform adapters
-│   │   └── utils/          #   debounce, logger, svg, haptics
-│   ├── css/                #   themes, components, styles, navigation, fonts
-│   ├── assets/fonts/       #   Amiri, IBM Plex Sans Arabic, Scheherazade New
-│   └── data/               #   Shared JSON data (currently empty/reserved)
-├── www/                    # PWA build output (core synced here) + favicon + sw.js + manifest.json
-├── chrome/                 # Chrome MV3 extension shell (manifest, popup, _locales; src/core = synced copy)
-├── firefox/                # Firefox MV2/3 extension shell (+ browser-polyfill; src/core = synced copy)
-├── android/                # Capacitor Android native project
-├── scripts/                # Build tooling (see development/SYNC_PROCESS.md)
-├── build/                  # Zipped extension artifacts per version
-├── _backup/                # Legacy pre-refactor snapshot (DO NOT edit or sync from here)
-└── docs/                   # This documentation folder
+│   │   └── utils/          #   debounce, logger, svg (Phosphor Duotone), haptics
+│   ├── css/                #   fonts, themes, madina-mushaf, components,
+│   │   │                   #   styles, navigation, brand
+│   │   └── ...
+│   └── assets/             #   fonts (Hafs, AmiriQuran, IBM Plex Sans Arabic,
+│       │                   #   Scheherazade New, Amiri), db/ (Madina05 shards
+│       │                   #   with db-meta.json + juz-01..30.json), icon.png
+├── www/                    # PWA build output (core synced here) + favicon + og-image.png + sw.js + manifest.json
+├── chrome/                 # Chrome MV3 extension shell (manifest, popup, icons, _locales; src/core = synced copy)
+├── firefox/                # Firefox extension shell (manifest, popup, icons, browser-polyfill; src/core = synced copy)
+├── android/                # Capacitor Android native project (adaptive icons + synced web bundle)
+├── scripts/                # Build, sync, signing & test suites (npm test)
+├── build/                  # Zipped extension artifacts per version (chrome-x.x.x.zip, firefox-x.x.x.zip)
+└── docs/                   # This documentation folder (+ docs/design/brand/ identity assets)
 ```
 
 ## Quick Links

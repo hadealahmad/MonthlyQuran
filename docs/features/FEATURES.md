@@ -1,4 +1,4 @@
-# Feature List (verified against code, v1.6.5)
+# Feature List (verified against code, v1.7.0)
 
 Legend: ✅ implemented · 🧩 partially / platform-limited
 
@@ -18,34 +18,32 @@ Legend: ✅ implemented · 🧩 partially / platform-limited
 - ✅ Configurable start page and plan length
 
 ## Views
-- ✅ First-run setup wizard
-- ✅ Today view (daily task list, date context indicator for future/past browsing)
-- ✅ Progress view (stats, station distribution, 365-day consistency heatmap)
-- ✅ Calendar view — monthly history of completed/missed/planned reviews (`calendar.js`)
-- ✅ Settings view (unit type, hours, language, theme, audio reciter, haptics, data export/import)
-- ✅ Credits & Privacy views
+- ✅ 2-step guided setup wizard with «وردة السبع» brand mark, quick presets (Juz Amma, Al-Baqarah, Full Quran, Custom), and daily pace picker
+- ✅ Simplified 3-tab bottom navigation: **Today**, **Journey**, and **Settings**
+- ✅ Today view (inline 7-day week strip, daily progress bar, hero new-memorization cards, review list with gold-to-green 7-station dots, backlog reschedule banner)
+- ✅ Unified Journey view with segmented switch between **Progress** (365-day consistency heatmap + 1–7 colored station timelines) and **Calendar** (monthly history of completed/missed/planned reviews)
+- ✅ Grouped Settings view (Appearance & Language, Reading & Audio, Daily Reminders, Data Export/Import, About → Credits & Privacy)
 - ✅ Modal dialog system for confirmations/editing (`dialog.js`)
 - ✅ Last-view persistence between sessions
 
 ## Quran Data & In-App Reader
-- ✅ Surah metadata via `api.alquran.cloud/v1`, cached in storage
-- ✅ Mushaf text reader with inline ayah numbers and smooth ayah-by-ayah reading flow
-- ✅ Audio recitations and millisecond ayah timing synchronization via **MP3Quran.net (API v4)**
+- ✅ Offline 15-line **Madina Mushaf** layout engine (`madina-layout.js`) with sharded JSON text databases (`core/assets/db/*/db-meta.json` + `juz-01..30.json`)
+- ✅ Borderless full-screen reader with compact `Surah | Juz | Page` header, pixel-aligned 15-line justification, `015-regular` SVG ayah end rosettes, symbol-safe tokenization (`۞`, `۩`, waqf marks), and uniform viewport scaling across mobile, tablet, extension popup, and desktop
+- ✅ **Self-Test Blur Mode**: blur Quran words inside the reader and tap any word to reveal it while keeping ayah rosettes visible
+- ✅ Audio recitations and millisecond ayah timing + word highlighting via **MP3Quran.net (API v4)**
 - ✅ Audio reciter selection in Settings (8 curated reciters: Husary, Minshawi, Afasy, Abdulbasit, Ghamdi, Hudhaifi, Shuraim, Shatri)
-- ✅ Offline Reading Text Cache using IndexedDB (`MonthlyQuranReaderCache`) with LocalStorage fallback; cached pages load offline instantly
-- ✅ Offline guard: skips remote fetch when `navigator.onLine === false` and serves cached pages
+- ✅ Surah metadata via `api.alquran.cloud/v1`, cached in storage with offline fallback
 
-## UX, Accessibility & Shortcuts
-- ✅ Arabic (default) and English UI with full translation dictionary (`i18n.js`, `[data-i18n]` attributes)
-- ✅ RTL support
-- ✅ Light/Dark themes persisted per user
+## UX, Accessibility, Brand & Shortcuts
+- ✅ Arabic (default, RTL) and English (LTR) UI with full translation dictionary (`i18n.js`, `[data-i18n]` attributes)
+- ✅ Light, Dark, and Warm (`sepia`, AA-contrast) Shadcn Zinc themes + gold-to-seal-green 7-station brand ramp (`brand.css`)
+- ✅ Offline-bundled Phosphor Duotone icons (`utils/svg.js`) with zero `innerHTML` assignments across `core/js/`
 - ✅ Haptic feedback toggle (Android)
 - ✅ Desktop & Web keyboard shortcuts:
-  - `1-5`: Quick switch between tabs (Today, Progress, Calendar, Settings, Credits)
   - `T`: Jump back to today's schedule
   - `Space`: Toggle continuous audio playback in reading modal
   - `Esc`: Close any open dialog or reading modal
-  - `Arrow Left / Right / Up / Down`: Previous/next ayah during audio playback
+  - `Arrow Left / Right`: Next/previous page in the Madina Mushaf reader (RTL-aware)
 
 ## Platform Features
 - ✅ PWA: manifest, service worker with versioned cache (`www/sw.js`), favicon set, install prompt

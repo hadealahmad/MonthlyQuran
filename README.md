@@ -1,6 +1,14 @@
-# Monthly Quran
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/brand/mq-lockup-bilingual-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/design/brand/mq-lockup-bilingual-light.svg">
+    <img alt="Monthly Quran — القرآن الشهري" src="docs/design/brand/mq-lockup-bilingual-light.svg" height="96">
+  </picture>
+</p>
 
-[![itqan: ناقش](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSIyMCI+PGcgZmlsbD0iI2ZmZiI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjMTBiOTgxIi8+PHJlY3QgeD0iNDAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyMCIgZmlsbD0iIzFlMjkzYiIvPjx0ZXh0IHg9IjIwIiB5PSIxNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPml0cWFuPC90ZXh0Pjx0ZXh0IHg9IjYwIiB5PSIxNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2Y4ZmFmYyI+2YbYp9mC2LQ8L3RleHQ+PC9nPjwvc3ZnPg==)](https://community.itqan.dev/d/125)
+<p align="center">
+  <a href="https://community.itqan.dev/d/125"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSIyMCI+PGcgZmlsbD0iI2ZmZiI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjIwIiBmaWxsPSIjMTBiOTgxIi8+PHJlY3QgeD0iNDAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyMCIgZmlsbD0iIzFlMjkzYiIvPjx0ZXh0IHg9IjIwIiB5PSIxNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPml0cWFuPC90ZXh0Pjx0ZXh0IHg9IjYwIiB5PSIxNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2Y4ZmFmYyI+2YbYp9mC2LQ8L3RleHQ+PC9nPjwvc3ZnPg==" alt="itqan: ناقش"></a>
+</p>
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.monthlyquran.app">
@@ -88,21 +96,23 @@ Full structure map: [docs/README.md](docs/README.md).
 
 ## Features
 
-- **7-station spaced repetition algorithm** with explanatory helper badges and intervals (`0d AM`, `0d PM`, `+1d`, `+4d`, `+11d`, `+25d`, `+55d`).
-- **In-App Quran Reader & Audio Player**: Synchronized recitation playback powered by MP3Quran.net (API v4) with millisecond ayah timing highlighting.
-- **Audio Reciter Selection in Settings**: Choose from curated renowned reciters (Al-Husary, Al-Minshawi, Al-Afasy, Abdulbasit, Al-Ghamdi, Al-Hudhaifi, Al-Shuraim, Al-Shatri).
-- **Offline Reading Text Cache**: Automatic IndexedDB and Storage caching ensures previously loaded Quran pages remain fully accessible offline.
+- **7-Station Spaced Repetition Algorithm**: Automatically schedules reviews across 7 stations (`0d AM`, `0d PM`, `+1d`, `+4d`, `+11d`, `+25d`, `+55d`) with a gold-to-seal-green visual progression and smart backlog rescheduling.
+- **15-Line Madina Mushaf Reader**: Borderless, full-width offline Quran reader conforming to the 1405 AH Madina Mushaf with pixel-aligned 15-line justification, traditional `015-regular` SVG ayah rosettes, symbol-safe tokenization, and automatic viewport scaling across mobile, tablet, extension popup, and desktop.
+- **Self-Test Blur Mode**: Blur Quran words inside the reader to recite from memory and tap any word to reveal it.
+- **Synchronized Audio Recitation**: Millisecond ayah timing & word highlighting powered by MP3Quran.net (API v4) with 8 curated reciters selectable in Settings.
+- **Calm 3-Tab Navigation**: Streamlined **Today** (with inline 7-day week strip), **Journey** (unified Progress heatmap, 7-station timeline & Calendar), and **Settings**, plus a 2-step guided onboarding wizard.
+- **Brand Identity & Themes**: Seven-petal rose («وردة السبع») mark, Phosphor Duotone icons tinted with seal green, and Light, Dark, and Warm (Sepia) themes built on Shadcn Zinc tokens and IBM Plex Sans Arabic.
 - **Desktop & Web Keyboard Shortcuts**:
-  - `1-5`: Switch tabs (Today, Progress, Calendar, Settings, Credits).
   - `T`: Quick jump back to Today view.
-  - `Space`: Toggle audio playback in reader modal.
+  - `Space`: Toggle audio playback in the reader modal.
   - `Esc`: Close any active modal.
-  - `Arrow Keys`: Navigate forward/backward between ayahs.
-- **Cross-Platform**: Seamless experience on Mobile, Web, and Desktop.
-- **Offline First**: Works fully offline via Service Workers and Local Storage.
-- **Cloud-Free**: Your data stays on your device (LocalStorage / Chrome Storage).
-- **Native Android Feel**: Hardware back button support, device vibration (haptics), and native reminders.
-- **Data Export/Import**: JSON-based backup and cross-device migration.
+  - `Arrow Left / Right`: Flip pages in the Madina Mushaf reader (RTL-aware).
+- **Offline First & Cloud-Free**: Works fully offline via Service Workers, bundled Mushaf shards/fonts, and device-local storage (`localStorage` / `chrome.storage`), with JSON backup export/import.
+- **Native Android Feel**: Capacitor-bundled offline app with hardware back button support, haptics, and native daily reminders.
+
+## Brand Identity
+
+Brand marks, lockups, color tokens (`palette.json`), and Open Graph / social graphics live in [`docs/design/brand/`](docs/design/brand/). Full design tokens, theme rules, and icon guidelines are documented in [docs/design/STYLING.md](docs/design/STYLING.md).
 
 ## Credits & Attributions
 
