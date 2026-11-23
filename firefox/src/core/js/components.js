@@ -1096,12 +1096,17 @@ const UIComponents = {
       stopAudio();
       updateNavChevrons();
 
-      pageContainer.innerHTML = `
-        <div style="padding: 3rem; text-align: center; color: var(--muted-fg); font-size: 1.1rem;">
-          <span style="display: inline-block; animation: spin 1s linear infinite;">⏳</span>
-          <p style="margin-top: 0.5rem;">جاري تحميل صفحة ${toArabicDigits(pageNumber)}...</p>
-        </div>
-      `;
+      const loadingDiv = document.createElement('div');
+      loadingDiv.style.cssText = 'padding: 3rem; text-align: center; color: var(--muted-fg); font-size: 1.1rem;';
+      const loadingIcon = document.createElement('span');
+      loadingIcon.style.cssText = 'display: inline-block; animation: spin 1s linear infinite;';
+      loadingIcon.textContent = '⏳';
+      const loadingText = document.createElement('p');
+      loadingText.style.marginTop = '0.5rem';
+      loadingText.textContent = `جاري تحميل صفحة ${toArabicDigits(pageNumber)}...`;
+      loadingDiv.appendChild(loadingIcon);
+      loadingDiv.appendChild(loadingText);
+      pageContainer.replaceChildren(loadingDiv);
 
       try {
         if (typeof MadinaLayout !== 'undefined') {
