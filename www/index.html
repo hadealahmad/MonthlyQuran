@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Quran Memorization Tracker - Spaced Repetition System">
-    <meta name="theme-color" content="#0f766e">
+    <meta name="theme-color" content="#09090b">
     <title>Monthly Quran - Memorization Tracker</title>
 
     <!-- Favicon -->
@@ -38,7 +38,6 @@
                         <div class="setup-welcome">
                             <div>
                                 <h1 class="card-title" data-i18n="app.title">Monthly Quran</h1>
-                                <p class="card-description" data-i18n="setup.title">Set up your memorization plan</p>
                             </div>
                             <div class="toggle-options" id="setup-language-toggle" role="group" aria-label="Language">
                                 <button type="button" class="toggle-option" data-value="en">EN</button>
@@ -71,22 +70,18 @@
                             <div class="pace-grid" id="setup-pace-grid" role="group">
                                 <button type="button" class="preset-card" data-pace="0.5">
                                     <div class="preset-title" data-i18n="setup.paceHalf">½ page</div>
-                                    <div class="preset-desc" data-i18n="setup.paceHalfDesc">Gentle</div>
                                 </button>
                                 <button type="button" class="preset-card selected" data-pace="1">
                                     <div class="preset-title" data-i18n="setup.paceOne">1 page</div>
-                                    <div class="preset-desc" data-i18n="setup.paceOneDesc">Balanced</div>
                                 </button>
                                 <button type="button" class="preset-card" data-pace="2">
                                     <div class="preset-title" data-i18n="setup.paceTwo">2 pages</div>
-                                    <div class="preset-desc" data-i18n="setup.paceTwoDesc">Intensive</div>
                                 </button>
                             </div>
 
                             <div class="setup-summary-card" id="setup-summary-card">
                                 <div>
                                     <strong id="setup-summary-title">Juz Amma</strong>
-                                    <div class="preset-desc" data-i18n="setup.summaryMeta">Automatic 7-station review schedule</div>
                                 </div>
                                 <span class="streak-pill" id="setup-summary-days">23 days</span>
                             </div>
@@ -173,21 +168,10 @@
                                         <p class="form-hint" id="total-units-hint"
                                             data-i18n="setup.totalUnitsDescription">Total number of units in this progression</p>
                                         <div class="number-input-group">
-                                            <button type="button" class="number-input-btn" id="total-units-decrease"
-                                                aria-label="Decrease">
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                </svg>
-                                            </button>
+                                            <button type="button" class="number-input-btn" id="total-units-decrease" aria-label="Decrease"><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M216 56v144a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h144a16 16 0 0 1 16 16" opacity=".2"/><path d="M224 128a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h176a8 8 0 0 1 8 8"/></g></svg></button>
                                             <input type="number" id="total-units" class="input number-input" min="1" value="23"
                                                 required>
-                                            <button type="button" class="number-input-btn" id="total-units-increase"
-                                                aria-label="Increase">
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                </svg>
-                                            </button>
+                                            <button type="button" class="number-input-btn" id="total-units-increase" aria-label="Increase"><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M216 56v144a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h144a16 16 0 0 1 16 16" opacity=".2"/><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8"/></g></svg></button>
                                         </div>
                                     </div>
 
@@ -242,12 +226,7 @@
                 <div class="header-content">
                     <h1 class="header-title" data-i18n="nav.journey">Journey</h1>
                     <div class="header-actions">
-                        <button id="progress-add-btn" class="btn-icon" data-i18n-aria="progress.addNew" title="Add New">
-                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <line x1="12" y1="5" x2="12" y2="19"></line>
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                            </svg>
-                        </button>
+                        <button id="progress-add-btn" class="btn-icon" data-i18n-aria="progress.addNew" title="Add New"><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M216 56v144a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h144a16 16 0 0 1 16 16" opacity=".2"/><path d="M224 128a8 8 0 0 1-8 8h-80v80a8 8 0 0 1-16 0v-80H40a8 8 0 0 1 0-16h80V40a8 8 0 0 1 16 0v80h80a8 8 0 0 1 8 8"/></g></svg></button>
                     </div>
                 </div>
             </header>
@@ -265,17 +244,9 @@
 
                     <div id="journey-calendar-panel" class="hidden">
                         <div class="calendar-header">
-                            <button id="calendar-prev-month" class="btn-icon calendar-nav-btn" data-i18n-aria="calendar.previousMonth">
-                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M15 18l-6-6 6-6"></path>
-                                </svg>
-                            </button>
+                            <button id="calendar-prev-month" class="btn-icon calendar-nav-btn" data-i18n-aria="calendar.previousMonth"><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M160 48v160l-80-80Z" opacity=".2"/><path d="M163.06 40.61a8 8 0 0 0-8.72 1.73l-80 80a8 8 0 0 0 0 11.32l80 80A8 8 0 0 0 168 208V48a8 8 0 0 0-4.94-7.39M152 188.69L91.31 128L152 67.31Z"/></g></svg></button>
                             <h2 id="calendar-month-year" class="calendar-title"></h2>
-                            <button id="calendar-next-month" class="btn-icon calendar-nav-btn" data-i18n-aria="calendar.nextMonth">
-                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M9 18l6-6-6-6"></path>
-                                </svg>
-                            </button>
+                            <button id="calendar-next-month" class="btn-icon calendar-nav-btn" data-i18n-aria="calendar.nextMonth"><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="m176 128l-80 80V48Z" opacity=".2"/><path d="m181.66 122.34l-80-80A8 8 0 0 0 88 48v160a8 8 0 0 0 13.66 5.66l80-80a8 8 0 0 0 0-11.32M104 188.69V67.31L164.69 128Z"/></g></svg></button>
                         </div>
                         <div class="calendar-legend">
                             <div class="legend-item">
@@ -417,11 +388,7 @@
         <div id="credits-view" class="view hidden">
             <header class="header">
                 <div class="header-content">
-                    <button id="credits-back-btn" class="btn-icon" data-i18n-aria="settings.back">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M19 12H5M12 19l-7-7 7-7" />
-                        </svg>
-                    </button>
+                    <button id="credits-back-btn" class="btn-icon" data-i18n-aria="settings.back"><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M112 56v144l-72-72Z" opacity=".2"/><path d="M216 120h-96V56a8 8 0 0 0-13.66-5.66l-72 72a8 8 0 0 0 0 11.32l72 72A8 8 0 0 0 120 200v-64h96a8 8 0 0 0 0-16m-112 60.69L51.31 128L104 75.31Z"/></g></svg></button>
                     <h1 class="header-title" data-i18n="credits.title">Credits</h1>
                     <div style="width: 40px;"></div>
                 </div>
@@ -474,11 +441,7 @@
         <div id="privacy-view" class="view hidden">
             <header class="header">
                 <div class="header-content">
-                    <button id="privacy-back-btn" class="btn-icon" data-i18n-aria="settings.back">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M19 12H5M12 19l-7-7 7-7" />
-                        </svg>
-                    </button>
+                    <button id="privacy-back-btn" class="btn-icon" data-i18n-aria="settings.back"><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M112 56v144l-72-72Z" opacity=".2"/><path d="M216 120h-96V56a8 8 0 0 0-13.66-5.66l-72 72a8 8 0 0 0 0 11.32l72 72A8 8 0 0 0 120 200v-64h96a8 8 0 0 0 0-16m-112 60.69L51.31 128L104 75.31Z"/></g></svg></button>
                     <h1 class="header-title" data-i18n="privacy.title">Privacy Policy</h1>
                     <div style="width: 40px;"></div>
                 </div>
@@ -528,31 +491,15 @@
         <!-- Simplified 3-Tab Bottom Navigation -->
         <nav id="bottom-nav" class="bottom-nav">
             <button class="nav-tab" data-view="today-view" id="nav-today">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
+                <svg class="nav-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M232 56v144h-72a32 32 0 0 0-32 32a32 32 0 0 0-32-32H24V56h72a32 32 0 0 1 32 32a32 32 0 0 1 32-32Z" opacity=".2"/><path d="M232 48h-72a40 40 0 0 0-32 16a40 40 0 0 0-32-16H24a8 8 0 0 0-8 8v144a8 8 0 0 0 8 8h72a24 24 0 0 1 24 24a8 8 0 0 0 16 0a24 24 0 0 1 24-24h72a8 8 0 0 0 8-8V56a8 8 0 0 0-8-8M96 192H32V64h64a24 24 0 0 1 24 24v112a39.8 39.8 0 0 0-24-8m128 0h-64a39.8 39.8 0 0 0-24 8V88a24 24 0 0 1 24-24h64Z"/></g></svg>
                 <span class="nav-label" data-i18n="nav.today">Today</span>
             </button>
             <button class="nav-tab" data-view="progress-view" id="nav-progress">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
+                <svg class="nav-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="M216 48v40H40V48a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8" opacity=".2"/><path d="M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M72 48v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24v32H48V48Zm136 160H48V96h160z"/></g></svg>
                 <span class="nav-label" data-i18n="nav.journey">Journey</span>
             </button>
             <button class="nav-tab" data-view="settings-view" id="nav-settings">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path
-                        d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.39a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z">
-                    </path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                </svg>
+                <svg class="nav-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g fill="currentColor"><path d="m207.86 123.18l16.78-21a99 99 0 0 0-10.07-24.29l-26.7-3a81 81 0 0 0-6.81-6.81l-3-26.71a99.4 99.4 0 0 0-24.3-10l-21 16.77a82 82 0 0 0-9.64 0l-21-16.78a99 99 0 0 0-24.21 10.07l-3 26.7a81 81 0 0 0-6.81 6.81l-26.71 3a99.4 99.4 0 0 0-10 24.3l16.77 21a82 82 0 0 0 0 9.64l-16.78 21a99 99 0 0 0 10.07 24.29l26.7 3a81 81 0 0 0 6.81 6.81l3 26.71a99.4 99.4 0 0 0 24.3 10l21-16.77a82 82 0 0 0 9.64 0l21 16.78a99 99 0 0 0 24.29-10.07l3-26.7a81 81 0 0 0 6.81-6.81l26.71-3a99.4 99.4 0 0 0 10-24.3l-16.77-21a82 82 0 0 0-.08-9.64M128 168a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M128 80a48 48 0 1 0 48 48a48.05 48.05 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32m88-29.84q.06-2.16 0-4.32l14.92-18.64a8 8 0 0 0 1.48-7.06a107.6 107.6 0 0 0-10.88-26.25a8 8 0 0 0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186 40.54a8 8 0 0 0-3.94-6a107.3 107.3 0 0 0-26.25-10.86a8 8 0 0 0-7.06 1.48L130.16 40h-4.32L107.2 25.11a8 8 0 0 0-7.06-1.48a107.6 107.6 0 0 0-26.25 10.88a8 8 0 0 0-3.93 6l-2.64 23.76q-1.56 1.49-3 3L40.54 70a8 8 0 0 0-6 3.94a107.7 107.7 0 0 0-10.87 26.25a8 8 0 0 0 1.49 7.06L40 125.84v4.32L25.11 148.8a8 8 0 0 0-1.48 7.06a107.6 107.6 0 0 0 10.88 26.25a8 8 0 0 0 6 3.93l23.72 2.64q1.49 1.56 3 3L70 215.46a8 8 0 0 0 3.94 6a107.7 107.7 0 0 0 26.25 10.87a8 8 0 0 0 7.06-1.49L125.84 216q2.16.06 4.32 0l18.64 14.92a8 8 0 0 0 7.06 1.48a107.2 107.2 0 0 0 26.25-10.88a8 8 0 0 0 3.93-6l2.64-23.72q1.56-1.48 3-3l23.78-2.8a8 8 0 0 0 6-3.94a107.7 107.7 0 0 0 10.87-26.25a8 8 0 0 0-1.49-7.06Zm-16.1-6.5a74 74 0 0 1 0 8.68a8 8 0 0 0 1.74 5.48l14.19 17.73a91.6 91.6 0 0 1-6.23 15l-22.6 2.56a8 8 0 0 0-5.1 2.64a74 74 0 0 1-6.14 6.14a8 8 0 0 0-2.64 5.1l-2.51 22.58a91.3 91.3 0 0 1-15 6.23l-17.74-14.19a8 8 0 0 0-5-1.75h-.48a74 74 0 0 1-8.68 0a8.06 8.06 0 0 0-5.48 1.74l-17.78 14.2a91.6 91.6 0 0 1-15-6.23L82.89 187a8 8 0 0 0-2.64-5.1a74 74 0 0 1-6.14-6.14a8 8 0 0 0-5.1-2.64l-22.58-2.52a91.3 91.3 0 0 1-6.23-15l14.19-17.74a8 8 0 0 0 1.74-5.48a74 74 0 0 1 0-8.68a8 8 0 0 0-1.74-5.48L40.2 100.45a91.6 91.6 0 0 1 6.23-15L69 82.89a8 8 0 0 0 5.1-2.64a74 74 0 0 1 6.14-6.14A8 8 0 0 0 82.89 69l2.51-22.57a91.3 91.3 0 0 1 15-6.23l17.74 14.19a8 8 0 0 0 5.48 1.74a74 74 0 0 1 8.68 0a8.06 8.06 0 0 0 5.48-1.74l17.77-14.19a91.6 91.6 0 0 1 15 6.23L173.11 69a8 8 0 0 0 2.64 5.1a74 74 0 0 1 6.14 6.14a8 8 0 0 0 5.1 2.64l22.58 2.51a91.3 91.3 0 0 1 6.23 15l-14.19 17.74a8 8 0 0 0-1.74 5.53Z"/></g></svg>
                 <span class="nav-label" data-i18n="nav.settings">Settings</span>
             </button>
         </nav>

@@ -1801,3 +1801,202 @@
   flex-direction: column;
   gap: 12px;
 }
+
+/* ==========================================================================
+   Shadcn Mobile-First Refinement & Phosphor Duotone Icon Buttons
+   ========================================================================== */
+
+.btn-icon svg,
+.nav-icon,
+.icon-check-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.icon-check-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: var(--radius);
+  border: none !important;
+  background: transparent !important;
+  color: var(--muted-fg);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.icon-check-btn:hover {
+  background-color: var(--accent-bg) !important;
+  color: var(--fg);
+}
+
+.icon-check-btn.checked {
+  background: transparent !important;
+  border: none !important;
+  color: var(--success-bg) !important;
+}
+
+/* Slim Shadcn Progress Bar Row (no filler text) */
+.daily-progress-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius);
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  margin-bottom: 0.5rem;
+}
+
+.daily-progress-card.all-done {
+  border-color: var(--border-color);
+  background-color: var(--secondary-bg);
+}
+
+.daily-progress-track {
+  flex: 1;
+  height: 6px;
+  background-color: var(--secondary-bg);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.daily-progress-fill {
+  height: 100%;
+  background: var(--primary-bg) !important;
+  border-radius: 9999px;
+  transition: width 0.25s ease;
+}
+
+.daily-progress-card.all-done .daily-progress-fill {
+  background: var(--success-bg) !important;
+}
+
+.daily-progress-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-fg);
+  white-space: nowrap;
+}
+
+/* Shadcn Unified Task Card (New Today & Reviews) */
+.hero-task-card,
+.review-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius);
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.2s ease;
+}
+
+.hero-task-card {
+  border-inline-start: 3px solid var(--primary-bg);
+}
+
+.hero-task-card:hover,
+.review-row:hover {
+  background-color: var(--accent-bg);
+}
+
+.hero-task-card.completed,
+.review-row.completed {
+  opacity: 0.55;
+}
+
+.hero-task-title,
+.review-row-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--fg);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.hero-task-sub {
+  font-size: 0.75rem;
+  color: var(--muted-fg);
+  line-height: 1.25;
+}
+
+/* Shadcn Preset & Pace Cards */
+.preset-card {
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background-color: var(--card-bg);
+  padding: 0.75rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.preset-card.selected {
+  border-color: var(--primary-bg);
+  background-color: var(--secondary-bg);
+  box-shadow: 0 0 0 1px var(--primary-bg);
+}
+
+.setup-summary-card {
+  border-radius: var(--radius);
+  background-color: var(--secondary-bg);
+  border: 1px solid var(--border-color);
+  padding: 0.75rem 0.875rem;
+}
+
+.streak-pill.hidden {
+  display: none !important;
+}
+
+.streak-pill {
+  background-color: var(--card-bg);
+  color: var(--fg);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.625rem;
+}
+
+/* Week strip Shadcn styling */
+.week-day-btn {
+  border-radius: var(--radius);
+}
+
+.week-day-btn.is-today:not(.active) {
+  border-color: var(--primary-bg);
+}
+
+.week-day-dot.has-activity {
+  background-color: var(--primary-bg);
+}
+
+.week-day-btn.active .week-day-dot.has-activity {
+  background-color: var(--primary-fg);
+}
+
+/* Station dots Shadcn styling */
+.station-dot.done {
+  background-color: var(--primary-bg);
+}
+
+.station-dot.current {
+  background-color: var(--muted-fg);
+  box-shadow: none !important;
+}
+
+/* Shadcn Bottom Nav */
+.nav-tab.active {
+  background-color: var(--secondary-bg);
+  color: var(--fg);
+  border-radius: var(--radius);
+}

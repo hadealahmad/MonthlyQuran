@@ -1,103 +1,103 @@
-/* Theme Variables - Calm Daily Wird: Light, Dark, and Sepia Modes */
+/* Theme Variables - Default Shadcn Light, Dark, and Sepia Modes */
 
 :root {
-  /* Light Mode - Warm Alabaster & Forest Emerald */
-  --background: 40 25% 97%;
-  --foreground: 180 15% 12%;
+  /* Shadcn Default Light Mode (Zinc/Neutral) */
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
   --card: 0 0% 100%;
-  --card-foreground: 180 15% 12%;
+  --card-foreground: 240 10% 3.9%;
   --popover: 0 0% 100%;
-  --popover-foreground: 180 15% 12%;
-  --primary: 166 72% 24%;
-  --primary-foreground: 40 30% 98%;
-  --secondary: 38 20% 93%;
-  --secondary-foreground: 180 15% 15%;
-  --muted: 38 20% 93%;
-  --muted-foreground: 180 8% 44%;
-  --accent: 38 22% 91%;
-  --accent-foreground: 180 15% 12%;
-  --destructive: 0 72% 51%;
+  --popover-foreground: 240 10% 3.9%;
+  --primary: 240 5.9% 10%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 46.1%;
+  --accent: 240 4.8% 95.9%;
+  --accent-foreground: 240 5.9% 10%;
+  --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
-  --success: 158 64% 36%;
-  --success-foreground: 0 0% 100%;
-  --amber: 38 92% 45%;
-  --border: 35 16% 88%;
-  --input: 35 16% 88%;
-  --ring: 166 72% 24%;
-  --radius: 0.875rem;
-  --emerald-surface: hsla(160, 70%, 38%, 0.10);
+  --success: 142.1 76.2% 36.3%;
+  --success-foreground: 0 0% 98%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 240 5.9% 10%;
+  --radius: 0.5rem;
+  --emerald-surface: hsl(240 4.8% 95.9%);
+  --amber: 38 92% 50%;
   --amber-surface: hsla(38, 92%, 50%, 0.12);
-  --heatmap-empty: 38 18% 91%;
-  --heatmap-level-1: 158 45% 74%;
-  --heatmap-level-2: 158 56% 52%;
-  --heatmap-level-3: 162 66% 32%;
+  --heatmap-empty: 240 4.8% 95.9%;
+  --heatmap-level-1: 142 40% 75%;
+  --heatmap-level-2: 142 55% 55%;
+  --heatmap-level-3: 142 71% 35%;
 }
 
 [data-theme="dark"] {
-  /* Dark Mode - Deep Obsidian-Pine & Luminous Emerald */
-  --background: 192 26% 7%;
-  --foreground: 180 12% 95%;
-  --card: 192 22% 11%;
-  --card-foreground: 180 12% 95%;
-  --popover: 192 22% 11%;
-  --popover-foreground: 180 12% 95%;
-  --primary: 158 64% 48%;
-  --primary-foreground: 192 30% 8%;
-  --secondary: 192 20% 14%;
-  --secondary-foreground: 180 12% 92%;
-  --muted: 192 20% 14%;
-  --muted-foreground: 185 10% 62%;
-  --accent: 192 20% 16%;
-  --accent-foreground: 180 12% 95%;
-  --destructive: 0 65% 48%;
-  --destructive-foreground: 180 12% 96%;
-  --success: 158 64% 45%;
-  --success-foreground: 192 30% 8%;
+  /* Shadcn Default Dark Mode (Zinc/Neutral) */
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 240 5.9% 10%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --success: 142.1 70.6% 45.3%;
+  --success-foreground: 240 10% 3.9%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --ring: 240 4.9% 83.9%;
+  --emerald-surface: hsl(240 3.7% 15.9%);
   --amber: 38 92% 55%;
-  --border: 190 18% 18%;
-  --input: 190 18% 18%;
-  --ring: 158 64% 48%;
-  --emerald-surface: hsla(158, 64%, 48%, 0.12);
   --amber-surface: hsla(38, 92%, 55%, 0.14);
-  --heatmap-empty: 192 20% 14%;
-  --heatmap-level-1: 162 45% 22%;
-  --heatmap-level-2: 160 55% 34%;
-  --heatmap-level-3: 158 64% 48%;
+  --heatmap-empty: 240 3.7% 15.9%;
+  --heatmap-level-1: 142 40% 22%;
+  --heatmap-level-2: 142 55% 32%;
+  --heatmap-level-3: 142 71% 45%;
 }
 
 [data-theme="sepia"] {
-  /* Warm Sepia Mode - Manuscript Parchment & Antique Emerald */
-  --background: 38 42% 93%;
+  /* Warm Sepia Reading Mode */
+  --background: 38 42% 94%;
   --foreground: 28 35% 15%;
   --card: 38 38% 96%;
   --card-foreground: 28 35% 15%;
   --popover: 38 38% 96%;
   --popover-foreground: 28 35% 15%;
-  --primary: 162 48% 26%;
-  --primary-foreground: 38 45% 97%;
-  --secondary: 36 28% 87%;
+  --primary: 28 35% 18%;
+  --primary-foreground: 38 42% 96%;
+  --secondary: 35 24% 88%;
   --secondary-foreground: 28 35% 15%;
-  --muted: 36 28% 87%;
-  --muted-foreground: 28 18% 42%;
-  --accent: 36 30% 85%;
+  --muted: 35 24% 88%;
+  --muted-foreground: 28 16% 44%;
+  --accent: 35 26% 86%;
   --accent-foreground: 28 35% 15%;
-  --destructive: 0 62% 45%;
+  --destructive: 0 65% 45%;
   --destructive-foreground: 38 45% 98%;
-  --success: 158 52% 33%;
+  --success: 142 55% 35%;
   --success-foreground: 38 45% 98%;
+  --border: 35 20% 82%;
+  --input: 35 20% 82%;
+  --ring: 28 35% 18%;
+  --emerald-surface: hsl(35 24% 88%);
   --amber: 35 75% 45%;
-  --border: 35 22% 82%;
-  --input: 35 22% 82%;
-  --ring: 162 48% 26%;
-  --emerald-surface: hsla(162, 48%, 26%, 0.10);
   --amber-surface: hsla(35, 75%, 45%, 0.12);
-  --heatmap-empty: 36 24% 86%;
-  --heatmap-level-1: 158 34% 68%;
-  --heatmap-level-2: 160 42% 46%;
-  --heatmap-level-3: 162 48% 28%;
+  --heatmap-empty: 35 24% 88%;
+  --heatmap-level-1: 142 35% 70%;
+  --heatmap-level-2: 142 45% 50%;
+  --heatmap-level-3: 142 55% 35%;
 }
 
-/* Helper functions for HSL colors */
+/* Helper aliases */
 :root {
   --bg: hsl(var(--background));
   --fg: hsl(var(--foreground));

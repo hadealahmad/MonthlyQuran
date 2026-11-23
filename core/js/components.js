@@ -183,16 +183,30 @@ const UIComponents = {
       }
     };
 
-    // 1. Hero Card for New Today
+    // 1. Shadcn Card for New Today (clean, icon-first actions)
     if (isHeroNew) {
       const card = document.createElement('div');
       card.className = `hero-task-card schedule-item${isCompleted ? ' completed' : ''}`;
       card.dataset.itemId = item.id;
+      if (hasReader) {
+        card.addEventListener('click', () => openReader());
+      }
 
-      const top = document.createElement('div');
-      top.className = 'hero-task-top';
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className = `icon-check-btn checkbox${isCompleted ? ' checked' : ''}`;
+      checkBtn.setAttribute('aria-label', isCompleted ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete'));
+      checkBtn.appendChild(isCompleted ? SVGUtils.createCheckboxChecked() : SVGUtils.createCheckboxUnchecked());
+      checkBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this._toggleTaskCompletion(card, item, station, isOverdue, isCatchup, originalDueDate);
+      });
+      card.appendChild(checkBtn);
 
       const info = document.createElement('div');
+      info.className = 'review-row-info';
+
       const title = document.createElement('h3');
       title.className = 'hero-task-title';
       title.textContent = titleText;
@@ -200,46 +214,34 @@ const UIComponents = {
 
       const sub = document.createElement('div');
       sub.className = 'hero-task-sub';
-      sub.textContent = i18n.t(`stations.${station}`);
+      const lang = typeof i18n !== 'undefined' ? i18n.getLanguage() : 'en';
+      sub.textContent = station === 1
+        ? (lang === 'ar' ? 'الصباح' : 'AM')
+        : (lang === 'ar' ? 'المساء' : 'PM');
       info.appendChild(sub);
+      card.appendChild(info);
 
-      top.appendChild(info);
-      top.appendChild(this.createStationDots(station, isCompleted));
-      card.appendChild(top);
-
-      const actions = document.createElement('div');
-      actions.className = 'hero-task-actions';
+      card.appendChild(this.createStationDots(station, isCompleted));
 
       if (hasReader) {
         const readBtn = document.createElement('button');
         readBtn.type = 'button';
-        readBtn.className = 'btn btn-primary btn-sm';
-        readBtn.textContent = i18n.t('today.openMushaf');
+        readBtn.className = 'btn-icon';
+        readBtn.setAttribute('aria-label', i18n.t('today.openMushaf'));
+        readBtn.title = i18n.t('today.openMushaf');
+        readBtn.appendChild(SVGUtils.createBookIcon());
         readBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
           openReader();
         });
-        actions.appendChild(readBtn);
+        card.appendChild(readBtn);
       }
 
-      const doneBtn = document.createElement('button');
-      doneBtn.type = 'button';
-      doneBtn.className = `btn btn-sm ${isCompleted ? 'btn-outline' : 'btn-outline'}`;
-      doneBtn.textContent = isCompleted ? i18n.t('today.done') : i18n.t('today.markDone');
-      doneBtn.setAttribute('aria-label', isCompleted ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete'));
-      doneBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        this._toggleTaskCompletion(card, item, station, isOverdue, isCatchup, originalDueDate);
-      });
-      actions.appendChild(doneBtn);
-
-      card.appendChild(actions);
       return card;
     }
 
-    // 2. Clean Review Row (tap row to open Mushaf, tap circle to check off)
+    // 2. Clean Review Row (tap row to open Mushaf, tap duotone check icon to complete)
     const row = document.createElement('div');
     row.className = `review-row schedule-item${isCompleted ? ' completed' : ''}`;
     row.dataset.itemId = item.id;
@@ -250,11 +252,9 @@ const UIComponents = {
 
     const checkBtn = document.createElement('button');
     checkBtn.type = 'button';
-    checkBtn.className = `review-check-btn checkbox${isCompleted ? ' checked' : ''}`;
+    checkBtn.className = `icon-check-btn checkbox${isCompleted ? ' checked' : ''}`;
     checkBtn.setAttribute('aria-label', isCompleted ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete'));
-    if (isCompleted) {
-      checkBtn.textContent = '✓';
-    }
+    checkBtn.appendChild(isCompleted ? SVGUtils.createCheckboxChecked() : SVGUtils.createCheckboxUnchecked());
     checkBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -270,24 +270,15 @@ const UIComponents = {
     title.textContent = titleText;
     info.appendChild(title);
 
-    const sub = document.createElement('div');
-    sub.className = 'review-row-sub';
-    if (isOverdue) {
+    if (isOverdue || isCatchup) {
+      const sub = document.createElement('div');
+      sub.className = 'review-row-sub';
       const badge = document.createElement('span');
-      badge.className = 'review-row-badge priority-overdue';
-      badge.textContent = i18n.t('backlog.overdueBadge');
+      badge.className = `review-row-badge ${isOverdue ? 'priority-overdue' : 'priority-catchup'}`;
+      badge.textContent = isOverdue ? i18n.t('backlog.overdueBadge') : i18n.t('backlog.catchupBadge');
       sub.appendChild(badge);
-      sub.appendChild(document.createTextNode(' · ' + i18n.t(`stations.${station}`)));
-    } else if (isCatchup) {
-      const badge = document.createElement('span');
-      badge.className = 'review-row-badge priority-catchup';
-      badge.textContent = i18n.t('backlog.catchupBadge');
-      sub.appendChild(badge);
-      sub.appendChild(document.createTextNode(' · ' + i18n.t(`stations.${station}`)));
-    } else {
-      sub.textContent = i18n.t(`stations.${station}`);
+      info.appendChild(sub);
     }
-    info.appendChild(sub);
     row.appendChild(info);
 
     row.appendChild(this.createStationDots(station, isCompleted));
@@ -295,26 +286,12 @@ const UIComponents = {
     return row;
   },
 
-  // Create daily progress card with smooth bar
+  // Minimal Shadcn progress bar + compact counter (no filler text)
   createQuickStats(total, completed) {
-    const card = document.createElement('div');
+    const bar = document.createElement('div');
     const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
     const allDone = total > 0 && completed === total;
-    card.className = `daily-progress-card${allDone ? ' all-done' : ''}`;
-
-    const header = document.createElement('div');
-    header.className = 'daily-progress-header';
-
-    const label = document.createElement('strong');
-    label.textContent = allDone ? i18n.t('today.allDone') : i18n.t('today.dailyProgress');
-    header.appendChild(label);
-
-    const count = document.createElement('span');
-    count.className = 'daily-progress-count';
-    count.textContent = i18n.t('today.doneCount', { total: String(total), completed: String(completed) });
-    header.appendChild(count);
-
-    card.appendChild(header);
+    bar.className = `daily-progress-card${allDone ? ' all-done' : ''}`;
 
     const track = document.createElement('div');
     track.className = 'daily-progress-track';
@@ -322,9 +299,14 @@ const UIComponents = {
     fill.className = 'daily-progress-fill';
     fill.style.width = `${pct}%`;
     track.appendChild(fill);
-    card.appendChild(track);
+    bar.appendChild(track);
 
-    return card;
+    const count = document.createElement('span');
+    count.className = 'daily-progress-count';
+    count.textContent = `${completed}/${total}`;
+    bar.appendChild(count);
+
+    return bar;
   },
 
   // Create progress timeline item
@@ -682,26 +664,11 @@ const UIComponents = {
     }
     topBarRight.appendChild(closeBtn);
 
-    // Page Reference & Surah Info
-    const topBarCenter = document.createElement('div');
-    topBarCenter.className = 'mushaf-topbar-info';
-
+    // Keep titleEl detached (Surah, Juz, and Page number are already shown on the Mushaf page)
     const titleEl = document.createElement('div');
-    titleEl.className = 'mushaf-topbar-title';
+    titleEl.className = 'mushaf-topbar-title hidden';
 
-    const subTitleEl = document.createElement('div');
-    subTitleEl.className = 'mushaf-topbar-sub';
-    if (sectionStartPage === sectionEndPage) {
-      subTitleEl.textContent = `المقطع المطلوب: ص ${toArabicDigits(sectionStartPage)}`;
-    } else {
-      subTitleEl.textContent = `المقطع المطلوب: ص ${toArabicDigits(sectionStartPage)}–${toArabicDigits(sectionEndPage)}`;
-    }
-
-    topBarCenter.appendChild(titleEl);
-    topBarCenter.appendChild(subTitleEl);
-    topBarRight.appendChild(topBarCenter);
-
-    // Left section (Audio button, Zoom controls & Theme switcher)
+    // Left section (Icon-only Phosphor Duotone controls)
     const topBarLeft = document.createElement('div');
     topBarLeft.className = 'mushaf-topbar-section';
     topBarLeft.style.cssText = 'flex-shrink: 0;';
@@ -709,21 +676,13 @@ const UIComponents = {
     const themeBtn = document.createElement('button');
     themeBtn.type = 'button';
     themeBtn.className = 'btn-icon';
-    themeBtn.setAttribute('aria-label', (typeof i18n !== 'undefined' ? i18n.t('settings.theme') : 'المظهر'));
-    themeBtn.title = (typeof i18n !== 'undefined' ? i18n.t('settings.theme') : 'المظهر');
+    themeBtn.setAttribute('aria-label', (typeof i18n !== 'undefined' ? i18n.t('settings.theme') : 'Theme'));
+    themeBtn.title = (typeof i18n !== 'undefined' ? i18n.t('settings.theme') : 'Theme');
 
     const renderThemeIcon = () => {
       const cur = (typeof Theme !== 'undefined') ? Theme.getTheme() : 'light';
       themeBtn.replaceChildren();
-      if (typeof SVGUtils !== 'undefined') {
-        if (cur === 'dark') {
-          themeBtn.appendChild(SVGUtils.createSunIcon());
-        } else {
-          themeBtn.appendChild(SVGUtils.createMoonIcon());
-        }
-      } else {
-        themeBtn.textContent = cur === 'dark' ? '☀️' : '🌙';
-      }
+      themeBtn.appendChild(cur === 'dark' ? SVGUtils.createSunIcon() : SVGUtils.createMoonIcon());
     };
     renderThemeIcon();
 
@@ -735,35 +694,35 @@ const UIComponents = {
       }
     });
 
-    const onThemeChanged = () => {
-      renderThemeIcon();
-    };
+    const onThemeChanged = () => renderThemeIcon();
     window.addEventListener('themechanged', onThemeChanged);
 
     const zoomOutBtn = document.createElement('button');
     zoomOutBtn.type = 'button';
-    zoomOutBtn.className = 'btn btn-outline btn-sm';
-    zoomOutBtn.style.cssText = 'padding: 0 0.5rem; min-width: 2rem;';
-    zoomOutBtn.textContent = 'A-';
+    zoomOutBtn.className = 'btn-icon';
+    zoomOutBtn.setAttribute('aria-label', 'تصغير الخط');
     zoomOutBtn.title = 'تصغير الخط';
+    zoomOutBtn.appendChild(SVGUtils.createZoomOutIcon());
 
     const zoomInBtn = document.createElement('button');
     zoomInBtn.type = 'button';
-    zoomInBtn.className = 'btn btn-outline btn-sm';
-    zoomInBtn.style.cssText = 'padding: 0 0.5rem; min-width: 2rem;';
-    zoomInBtn.textContent = 'A+';
+    zoomInBtn.className = 'btn-icon';
+    zoomInBtn.setAttribute('aria-label', 'تكبير الخط');
     zoomInBtn.title = 'تكبير الخط';
+    zoomInBtn.appendChild(SVGUtils.createZoomInIcon());
 
     const selfTestBtn = document.createElement('button');
     selfTestBtn.type = 'button';
-    selfTestBtn.className = 'btn btn-outline btn-sm mushaf-selftest-btn';
-    selfTestBtn.textContent = (typeof i18n !== 'undefined' ? i18n.t('reader.selfTest') : 'Self-Test');
-    selfTestBtn.title = (typeof i18n !== 'undefined' ? i18n.t('reader.selfTestHint') : 'Tap blurred words to reveal');
+    selfTestBtn.className = 'btn-icon mushaf-selftest-btn';
+    selfTestBtn.setAttribute('aria-label', (typeof i18n !== 'undefined' ? i18n.t('reader.selfTest') : 'Self-Test'));
+    selfTestBtn.title = (typeof i18n !== 'undefined' ? i18n.t('reader.selfTest') : 'Self-Test');
+    selfTestBtn.appendChild(SVGUtils.createEyeSlashIcon());
 
     const playAllBtn = document.createElement('button');
     playAllBtn.type = 'button';
-    playAllBtn.className = 'btn btn-primary btn-sm reading-audio-btn';
-    playAllBtn.style.cssText = 'padding: 0 0.625rem;';
+    playAllBtn.className = 'btn-icon reading-audio-btn';
+    playAllBtn.setAttribute('aria-label', 'استماع');
+    playAllBtn.title = 'استماع';
 
     topBarLeft.appendChild(themeBtn);
     topBarLeft.appendChild(zoomOutBtn);
@@ -819,7 +778,7 @@ const UIComponents = {
     viewport.appendChild(pageContainer);
     modal.appendChild(viewport);
 
-    // 5. Minimal Bottom Bar (with clean Prev/Next buttons so mobile never overlaps Quran text)
+    // 5. Minimal Icon-Only Bottom Bar
     const bottomBar = document.createElement('div');
     bottomBar.className = 'mushaf-bottombar';
 
@@ -828,30 +787,33 @@ const UIComponents = {
 
     const bottomPrevBtn = document.createElement('button');
     bottomPrevBtn.type = 'button';
-    bottomPrevBtn.className = 'mushaf-bottom-nav-btn';
-    bottomPrevBtn.textContent = '› السابقة';
+    bottomPrevBtn.className = 'btn-icon';
     bottomPrevBtn.setAttribute('aria-label', 'الصفحة السابقة');
+    bottomPrevBtn.title = 'الصفحة السابقة';
+    bottomPrevBtn.appendChild(SVGUtils.createCaretRightIcon());
 
     const bottomNextBtn = document.createElement('button');
     bottomNextBtn.type = 'button';
-    bottomNextBtn.className = 'mushaf-bottom-nav-btn';
-    bottomNextBtn.textContent = 'التالية ‹';
+    bottomNextBtn.className = 'btn-icon';
     bottomNextBtn.setAttribute('aria-label', 'الصفحة التالية');
+    bottomNextBtn.title = 'الصفحة التالية';
+    bottomNextBtn.appendChild(SVGUtils.createCaretLeftIcon());
 
     bottomNavGroup.appendChild(bottomPrevBtn);
     bottomNavGroup.appendChild(bottomNextBtn);
     bottomBar.appendChild(bottomNavGroup);
 
-    const hintText = document.createElement('span');
-    hintText.className = 'mushaf-tip-text';
-    hintText.textContent = 'انقر على أي آية للاستماع إليها • الأسهم للتنقل';
-    bottomBar.appendChild(hintText);
-
     const isCompleted = await Storage.isReviewCompleted(itemId, stationNumber, date);
     const toggleCompleteBtn = document.createElement('button');
     toggleCompleteBtn.type = 'button';
-    toggleCompleteBtn.className = `btn btn-sm ${isCompleted ? 'btn-success' : 'btn-outline-success'}`;
-    toggleCompleteBtn.textContent = isCompleted ? 'تمت المراجعة ✓' : 'تحديد كمكتمل';
+    const renderCompleteBtn = (done) => {
+      toggleCompleteBtn.replaceChildren();
+      toggleCompleteBtn.className = `btn-icon icon-check-btn${done ? ' checked' : ''}`;
+      toggleCompleteBtn.setAttribute('aria-label', done ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete'));
+      toggleCompleteBtn.title = done ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete');
+      toggleCompleteBtn.appendChild(done ? SVGUtils.createCheckboxChecked() : SVGUtils.createCheckboxUnchecked());
+    };
+    renderCompleteBtn(isCompleted);
     toggleCompleteBtn.addEventListener('click', async () => {
       const completed = await Storage.isReviewCompleted(itemId, stationNumber, date);
       if (completed) {
@@ -861,8 +823,7 @@ const UIComponents = {
         if (typeof HapticsService !== 'undefined') HapticsService.success();
         await Storage.markReviewComplete(itemId, stationNumber, date);
       }
-      toggleCompleteBtn.className = `btn btn-sm ${!completed ? 'btn-success' : 'btn-outline-success'}`;
-      toggleCompleteBtn.textContent = !completed ? 'تمت المراجعة ✓' : 'تحديد كمكتمل';
+      renderCompleteBtn(!completed);
       if (window.UI?.renderTodayView) {
         const uiDate = window.UI.currentDate || new Date();
         await window.UI.renderTodayView(uiDate);
@@ -881,23 +842,10 @@ const UIComponents = {
 
     const updatePlayAllBtn = (isPlaying) => {
       playAllBtn.replaceChildren();
-      if (isPlaying) {
-        playAllBtn.className = 'btn btn-outline btn-sm reading-audio-btn';
-        if (typeof SVGUtils !== 'undefined' && SVGUtils.createPauseIcon) {
-          playAllBtn.appendChild(SVGUtils.createPauseIcon());
-        }
-        const label = document.createElement('span');
-        label.textContent = ' إيقاف';
-        playAllBtn.appendChild(label);
-      } else {
-        playAllBtn.className = 'btn btn-primary btn-sm reading-audio-btn';
-        if (typeof SVGUtils !== 'undefined' && SVGUtils.createPlayIcon) {
-          playAllBtn.appendChild(SVGUtils.createPlayIcon());
-        }
-        const label = document.createElement('span');
-        label.textContent = ' استماع';
-        playAllBtn.appendChild(label);
-      }
+      playAllBtn.className = `btn-icon reading-audio-btn${isPlaying ? ' active' : ''}`;
+      playAllBtn.appendChild(isPlaying ? SVGUtils.createPauseIcon() : SVGUtils.createPlayIcon());
+      playAllBtn.setAttribute('aria-label', isPlaying ? 'إيقاف' : 'استماع');
+      playAllBtn.title = isPlaying ? 'إيقاف' : 'استماع';
     };
     updatePlayAllBtn(false);
 
