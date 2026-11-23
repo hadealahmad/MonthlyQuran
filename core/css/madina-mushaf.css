@@ -332,7 +332,8 @@
   position: relative;
   z-index: 1;
   display: inline-block;
-  vertical-align: middle;
+  vertical-align: -0.22em;
+  margin-inline: 0.08em;
   line-height: 0;
 }
 
