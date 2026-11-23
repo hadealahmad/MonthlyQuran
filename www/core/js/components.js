@@ -629,13 +629,12 @@ const UIComponents = {
     }
 
     let currentPageNumber = sectionStartPage;
-    // Auto-fit font size so all 15 lines fill the viewport with zero scrollbar clipping
-    const availW = typeof window !== 'undefined' ? Math.min(window.innerWidth || 390, 520) : 390;
-    const availH = typeof window !== 'undefined' ? (window.innerHeight || 780) - 124 : 656;
-    const sizeByWidth = 16 + (availW - 24 - 270) / 17.5;
-    const sizeByHeight = availH / (15 * 2.18);
-    const currentFontSize = Math.round(Math.min(24, Math.max(16, Math.min(sizeByWidth, sizeByHeight))) * 10) / 10;
+    // Canonical 24px Madina anchor (lineWidth = 410px, stretchScale = 1.0);
+    // measureAndJustifyLines uniformly scales the entire page to fill any viewport.
+    const currentFontSize = 24;
     let currentFontFamily = 'Hafs';
+    let activePageDom = null;
+    let activePageData = null;
 
     const toArabicDigits = (num) => {
       const hindiDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -1029,10 +1028,18 @@ const UIComponents = {
     bottomNextBtn.addEventListener('click', goNextPage);
     bottomPrevBtn.addEventListener('click', goPrevPage);
 
+    const handleResize = () => {
+      if (activePageDom && activePageData && activePageDom.isConnected && typeof MadinaLayout !== 'undefined') {
+        MadinaLayout.measureAndJustifyLines(activePageDom, activePageData);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+
     // Close modal function
     const closeModal = () => {
       window.removeEventListener('keydown', handleKeydown);
       window.removeEventListener('themechanged', onThemeChanged);
+      window.removeEventListener('resize', handleResize);
       viewport.removeEventListener('touchstart', handleTouchStart);
       viewport.removeEventListener('touchend', handleTouchEnd);
       stopAudio();
@@ -1124,6 +1131,8 @@ const UIComponents = {
           });
 
           // Immediately mount page DOM for instantaneous zero-latency display
+          activePageDom = pageDom;
+          activePageData = pageData;
           pageContainer.replaceChildren(pageDom);
 
           const justify = () => MadinaLayout.measureAndJustifyLines(pageDom, pageData);
