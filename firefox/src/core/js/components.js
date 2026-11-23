@@ -1126,12 +1126,16 @@ const UIComponents = {
           // Immediately mount page DOM for instantaneous zero-latency display
           pageContainer.replaceChildren(pageDom);
 
+          const justify = () => MadinaLayout.measureAndJustifyLines(pageDom, pageData);
           if (typeof requestAnimationFrame !== 'undefined') {
-            requestAnimationFrame(() => {
-              MadinaLayout.measureAndJustifyLines(pageDom, pageData);
-            });
+            requestAnimationFrame(justify);
           } else {
-            MadinaLayout.measureAndJustifyLines(pageDom, pageData);
+            justify();
+          }
+          if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+              if (pageDom.isConnected) justify();
+            });
           }
 
           // Build audio playlist for this page in background without blocking rendering

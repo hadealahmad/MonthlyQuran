@@ -111,6 +111,8 @@ Full structure map: [docs/README.md](docs/README.md).
   📞 **Contact**: [Dr. Wafaa Orabi's Telegram Channel](https://t.me/wafaa_oraby_coach)
 - **Audio Recitations & Timings**: Provided by [MP3Quran.net](https://mp3quran.net) via their [API v4](https://docs-staging.mp3quran.net/#description/introduction).
 - **Quran Text**: Provided via [Alquran Cloud](https://alquran.cloud/api).
+- **15-Line Madina Mushaf Layout**: Inspired by [quran-madina-html](https://github.com/tarekeldeeb/quran-madina-html) by Tarek Eldeeb.
+- **Ayah End Markers**: Quranic end-of-ayah SVG rosette markers from [quranpedia/ayah-markers](https://github.com/quranpedia/ayah-markers) (OFL-1.1).
 
 ## Documentation
 

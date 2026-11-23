@@ -280,23 +280,80 @@
   overflow: hidden;
 }
 
-/* Line Content Wrapper (where GPU scaleX transform is applied) */
+/* Line Content Wrapper (intrinsic width so measureAndJustifyLines computes exact scaleX) */
 .line-content {
-  display: block;
+  display: inline-block;
   direction: rtl;
-  width: var(--target-line-width, 270px);
-  min-width: var(--target-line-width, 270px);
+  width: max-content;
+  min-width: 0;
   height: 100%;
   text-align: right;
-  white-space: pre;
+  white-space: nowrap;
   transform-origin: 100% 0%; /* Right Top origin for RTL justification */
   will-change: transform;
 }
 
 /* Unjustified Centered Lines (Stretch = -1, e.g. Page 1, Short Lines, Basmalah) */
 .line-content.centered {
+  margin-inline: auto;
   text-align: center;
-  transform: none;
+  transform-origin: 50% 0%;
+}
+
+/* Quranpedia Ayah Marker (001-regular rosette, theme-aware CSS variables) */
+.ayah-marker-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ayah-marker-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: 1.28em;
+  height: 1.28em;
+  margin-inline: 0.08em;
+  line-height: 1;
+}
+
+.ayah-marker-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  --fill-base: hsl(var(--secondary));
+  --fill-1: hsl(var(--muted));
+  --fill-2: hsl(var(--muted-foreground) / 0.35);
+  --fill-3: hsl(var(--muted-foreground) / 0.55);
+  --ink-base: hsl(var(--foreground));
+}
+
+[data-theme="dark"] .ayah-marker-svg {
+  --fill-base: hsl(var(--secondary));
+  --fill-1: hsl(var(--muted));
+  --fill-2: hsl(var(--muted-foreground) / 0.45);
+  --fill-3: hsl(var(--muted-foreground) / 0.65);
+  --ink-base: hsl(var(--foreground));
+}
+
+[data-theme="sepia"] .ayah-marker-svg {
+  --fill-base: #fff8e7;
+  --fill-1: #f4e9bc;
+  --fill-2: #d6ad43;
+  --fill-3: #b08628;
+  --ink-base: #3a2610;
+}
+
+.ayah-marker-num {
+  fill: var(--ink-base, currentColor);
+  font-family: 'IBM Plex Sans Arabic', var(--quran-font-family), sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
 }
 
 /* Clean Surah Title Banner (no double ornamental box) */
