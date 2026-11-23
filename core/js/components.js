@@ -629,7 +629,9 @@ const UIComponents = {
     }
 
     let currentPageNumber = sectionStartPage;
-    let currentFontSize = 16;
+    // Auto-fit font size to fill available screen width (Hafs: lw16=270, lw24=410 => ~17px width per 1px font)
+    const availWidth = typeof window !== 'undefined' ? Math.min(window.innerWidth || 390, 460) : 390;
+    let currentFontSize = Math.min(24, Math.max(16, Math.floor((availWidth - 20) / 17.2)));
     let currentFontFamily = 'Hafs';
 
     const toArabicDigits = (num) => {
@@ -765,6 +767,7 @@ const UIComponents = {
       if (typeof HapticsService !== 'undefined') HapticsService.selection();
       const active = pageContainer.classList.toggle('mushaf-blur-mode');
       selfTestBtn.classList.toggle('active', active);
+      selfTestBtn.replaceChildren(active ? SVGUtils.createEyeIcon() : SVGUtils.createEyeSlashIcon());
       pageContainer.querySelectorAll('.revealed').forEach(el => el.classList.remove('revealed'));
     });
 
@@ -808,10 +811,17 @@ const UIComponents = {
     toggleCompleteBtn.type = 'button';
     const renderCompleteBtn = (done) => {
       toggleCompleteBtn.replaceChildren();
-      toggleCompleteBtn.className = `btn-icon icon-check-btn${done ? ' checked' : ''}`;
-      toggleCompleteBtn.setAttribute('aria-label', done ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete'));
-      toggleCompleteBtn.title = done ? i18n.t('aria.markIncomplete') : i18n.t('aria.markComplete');
-      toggleCompleteBtn.appendChild(done ? SVGUtils.createCheckboxChecked() : SVGUtils.createCheckboxUnchecked());
+      toggleCompleteBtn.className = `btn btn-sm mushaf-complete-btn ${done ? 'btn-primary' : 'btn-outline'}`;
+      const icon = done ? SVGUtils.createCheckboxChecked() : SVGUtils.createCheckboxUnchecked();
+      icon.style.cssText = 'width: 18px; height: 18px; flex-shrink: 0;';
+      toggleCompleteBtn.appendChild(icon);
+      const label = document.createElement('span');
+      const lang = typeof i18n !== 'undefined' ? i18n.getLanguage() : 'ar';
+      label.textContent = done
+        ? (lang === 'ar' ? 'مكتمل' : 'Done')
+        : (lang === 'ar' ? 'تحديد كمكتمل' : 'Mark Done');
+      toggleCompleteBtn.appendChild(label);
+      toggleCompleteBtn.setAttribute('aria-label', label.textContent);
     };
     renderCompleteBtn(isCompleted);
     toggleCompleteBtn.addEventListener('click', async () => {

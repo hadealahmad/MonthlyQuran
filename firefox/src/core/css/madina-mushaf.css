@@ -132,7 +132,7 @@
   white-space: nowrap;
 }
 
-/* Reader Viewport Area (Centers the 15-line page safely even when zoomed) */
+/* Reader Viewport Area — Edge-to-Edge Mobile First */
 .mushaf-viewport {
   position: relative;
   flex: 1;
@@ -141,7 +141,7 @@
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  padding: 0.75rem 0.5rem;
+  padding: 0.25rem 0;
   box-sizing: border-box;
 }
 
@@ -210,14 +210,14 @@
   }
 }
 
-/* The 15-Line Madina Mushaf Page — Borderless, Distraction-Free Reading Surface */
+/* The 15-Line Madina Mushaf Page — Borderless, Edge-to-Edge Reading Surface */
 .mushaf-page {
   position: relative;
   background-color: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
-  padding: 6px 10px 4px 10px;
+  padding: 0 4px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
