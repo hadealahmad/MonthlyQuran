@@ -1863,6 +1863,208 @@ const UI = {
 
     // Initialize toggle event listeners
     this.initSettingsToggles();
+
+    // Render Cloud Sync section
+    await this.renderCloudSyncSection();
+  },
+
+  _syncCodeRevealed: false,
+
+  async renderCloudSyncSection() {
+    if (typeof CloudSync === 'undefined') return;
+    const disconnectedBox = document.getElementById('sync-disconnected-box');
+    const connectedBox = document.getElementById('sync-connected-box');
+    const codeDisplay = document.getElementById('sync-code-display');
+    const revealBtn = document.getElementById('sync-reveal-btn');
+    const statusText = document.getElementById('sync-status-text');
+    const createBtn = document.getElementById('sync-create-btn');
+    const connectBtn = document.getElementById('sync-connect-btn');
+    const syncNowBtn = document.getElementById('sync-now-btn');
+
+    if (!disconnectedBox || !connectedBox) return;
+
+    const state = await CloudSync.getState();
+
+    if (createBtn) createBtn.disabled = state.syncing;
+    if (connectBtn) connectBtn.disabled = state.syncing;
+    if (syncNowBtn) syncNowBtn.disabled = state.syncing;
+
+    if (!state.connected) {
+      disconnectedBox.classList.remove('hidden');
+      connectedBox.classList.add('hidden');
+      this._syncCodeRevealed = false;
+      return;
+    }
+
+    disconnectedBox.classList.add('hidden');
+    connectedBox.classList.remove('hidden');
+
+    if (codeDisplay) {
+      codeDisplay.textContent = this._syncCodeRevealed ? state.syncKey : state.maskedKey;
+    }
+    if (revealBtn) {
+      revealBtn.textContent = i18n.t(this._syncCodeRevealed ? 'sync.hide' : 'sync.reveal');
+    }
+
+    if (statusText) {
+      statusText.classList.remove('is-error');
+      if (state.syncing) {
+        statusText.textContent = i18n.t('sync.statusSyncing');
+      } else if (state.error) {
+        statusText.classList.add('is-error');
+        const errMap = {
+          invalid_sync_key: 'sync.invalidCode',
+          vault_not_found: 'sync.notFound',
+          offline: 'sync.offlineError'
+        };
+        statusText.textContent = i18n.t(errMap[state.error] || 'sync.genericError');
+      } else if (state.dirty) {
+        statusText.textContent = i18n.t('sync.statusPending');
+      } else if (state.lastSyncedAt) {
+        const locale = i18n.currentLanguage === 'ar' ? 'ar' : 'en';
+        const formatted = new Date(state.lastSyncedAt).toLocaleString(locale, {
+          dateStyle: 'short',
+          timeStyle: 'short'
+        });
+        statusText.textContent = `${i18n.t('sync.statusSynced')} ${formatted}`;
+      } else {
+        statusText.textContent = i18n.t('sync.statusConnected');
+      }
+    }
+  },
+
+  initCloudSyncListeners() {
+    if (typeof CloudSync === 'undefined' || this._cloudSyncBound) return;
+    this._cloudSyncBound = true;
+
+    const createBtn = document.getElementById('sync-create-btn');
+    const connectBtn = document.getElementById('sync-connect-btn');
+    const codeInput = document.getElementById('sync-code-input');
+    const revealBtn = document.getElementById('sync-reveal-btn');
+    const copyBtn = document.getElementById('sync-copy-btn');
+    const syncNowBtn = document.getElementById('sync-now-btn');
+    const disconnectBtn = document.getElementById('sync-disconnect-btn');
+    const deleteBtn = document.getElementById('sync-delete-btn');
+
+    document.addEventListener('mq:sync-changed', () => {
+      this.renderCloudSyncSection();
+    });
+
+    if (createBtn) {
+      createBtn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        const res = await CloudSync.createVault();
+        if (res.ok) {
+          this._syncCodeRevealed = true;
+          await this.renderCloudSyncSection();
+          this.showToast(i18n.t('sync.createdSuccess'), 'success');
+        } else {
+          this.showToast(
+            i18n.t(res.error === 'offline' ? 'sync.offlineError' : 'sync.genericError'),
+            'error'
+          );
+        }
+      });
+    }
+
+    if (connectBtn && codeInput) {
+      connectBtn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        const raw = codeInput.value.trim();
+        const normalized = CloudSync.normalizeCode(raw);
+        if (!normalized) {
+          this.showToast(i18n.t('sync.invalidCode'), 'error');
+          return;
+        }
+        const res = await CloudSync.connect(normalized, { mode: 'merge' });
+        if (res.ok) {
+          codeInput.value = '';
+          this._syncCodeRevealed = false;
+          await this.renderCloudSyncSection();
+          this.showToast(i18n.t('sync.connectedSuccess'), 'success');
+        } else {
+          const errMap = {
+            invalid_sync_key: 'sync.invalidCode',
+            vault_not_found: 'sync.notFound',
+            offline: 'sync.offlineError'
+          };
+          this.showToast(i18n.t(errMap[res.error] || 'sync.genericError'), 'error');
+        }
+      });
+    }
+
+    if (revealBtn) {
+      revealBtn.addEventListener('click', async () => {
+        this._syncCodeRevealed = !this._syncCodeRevealed;
+        await this.renderCloudSyncSection();
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const state = await CloudSync.getState();
+        if (!state.syncKey) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(state.syncKey);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = state.syncKey;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          this.showToast(i18n.t('sync.copied'), 'success');
+        } catch (e) {
+          this.showToast(state.syncKey, 'info');
+        }
+      });
+    }
+
+    if (syncNowBtn) {
+      syncNowBtn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        const res = await CloudSync.syncNow({ force: true });
+        if (res.ok) {
+          this.showToast(i18n.t('sync.syncedSuccess'), 'success');
+        } else if (res.reason === 'offline' || res.error === 'offline') {
+          this.showToast(i18n.t('sync.offlineError'), 'error');
+        } else if (res.error) {
+          const errMap = {
+            vault_not_found: 'sync.notFound',
+            offline: 'sync.offlineError'
+          };
+          this.showToast(i18n.t(errMap[res.error] || 'sync.genericError'), 'error');
+        }
+      });
+    }
+
+    if (disconnectBtn) {
+      disconnectBtn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.selection();
+        await CloudSync.disconnect();
+        this.showToast(i18n.t('sync.disconnectedSuccess'), 'info');
+      });
+    }
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', async () => {
+        if (typeof HapticsService !== 'undefined') HapticsService.warning();
+        const confirmed = window.confirm(
+          `${i18n.t('sync.confirmDeleteTitle')}\n\n${i18n.t('sync.confirmDeleteMessage')}`
+        );
+        if (!confirmed) return;
+        const res = await CloudSync.deleteCloudVault();
+        if (res.ok) {
+          this.showToast(i18n.t('sync.deletedSuccess'), 'success');
+        } else {
+          this.showToast(i18n.t('sync.genericError'), 'error');
+        }
+      });
+    }
   },
 
   // Initialize settings toggle event listeners
@@ -2116,6 +2318,7 @@ const UI = {
     }
 
     // Export button
+    this.initCloudSyncListeners();
     const exportBtn = DOMCache.getElementById('settings-export-btn');
     if (exportBtn) {
       exportBtn.addEventListener('click', async () => {

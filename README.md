@@ -119,7 +119,7 @@ Brand marks, lockups, color tokens (`palette.json`), and Open Graph / social gra
 - **Algorithm**: The **7-Station Spaced Repetition Algorithm** for Quran memorization was developed by **Dr. Wafaa Orabi** (د. وفاء عرابي).
   The algorithm is based on scientific principles of memory retention, specifically the **Forgetting Curve** discovered by Hermann Ebbinghaus. Spaced reviews over 7 calculated stations transfer newly memorized portions from short-term to long-term memory over approximately two months.
   📞 **Contact**: [Dr. Wafaa Orabi's Telegram Channel](https://t.me/wafaa_oraby_coach)
-- **Audio Recitations & Timings**: Provided by [MP3Quran.net](https://mp3quran.net) via their [API v4](https://docs-staging.mp3quran.net/#description/introduction).
+- **Audio Recitations & Timings**: Provided by [MP3Quran.net](https://mp3quran.net) via their [API v4](https://docs.mp3quran.net/#description/introduction).
 - **Quran Text**: Provided via [Alquran Cloud](https://alquran.cloud/api).
 - **15-Line Madina Mushaf Layout**: Inspired by [quran-madina-html](https://github.com/tarekeldeeb/quran-madina-html) by Tarek Eldeeb, with matched-advance ayah rosette sizing, symbol-safe tokenization, and uniform viewport scaling adapted from [syrianzone/syrianzone](https://github.com/syrianzone/syrianzone).
 - **Ayah End Markers**: Quranic end-of-ayah SVG rosette markers (`015-regular`) from [quranpedia/ayah-markers](https://github.com/quranpedia/ayah-markers).

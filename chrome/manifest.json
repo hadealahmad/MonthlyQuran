@@ -34,8 +34,8 @@
   "host_permissions": [
     "https://api.alquran.cloud/*",
     "https://api.mp3quran.net/*",
-    "https://api-staging.mp3quran.net/*",
-    "https://cdn.mp3quran.net/*"
+    "https://cdn.mp3quran.net/*",
+    "https://mqsync.hadealahmad.com/*"
   ],
   "default_locale": "en"
 }

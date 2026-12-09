@@ -7,7 +7,9 @@ const STORAGE_KEYS = {
   CURRENT_VIEW: 'quran_memorization_current_view',
   INSTALL_PROMPT_SHOWN: 'quran_memorization_install_prompt_shown',
   SURAH_METADATA: 'quran_surah_metadata',
-  BACKLOG_QUEUE: 'quran_memorization_backlog_queue'
+  BACKLOG_QUEUE: 'quran_memorization_backlog_queue',
+  SYNC_STATE: 'quran_memorization_sync_state',
+  DELETED_ITEMS: 'quran_memorization_deleted_items'
 };
 
 // User Configuration Management
@@ -36,6 +38,7 @@ const Storage = {
         updated_at: new Date().toISOString()
       };
       await StorageAdapter.set(STORAGE_KEYS.CONFIG, JSON.stringify(configData));
+      if (typeof CloudSync !== 'undefined') CloudSync.markDirty();
       return true;
     } catch (error) {
       Logger.error('Error saving config:', error);
@@ -96,19 +99,28 @@ const Storage = {
         }
       }
 
+      const nowIso = new Date().toISOString();
       if (existingIndex >= 0) {
         const existingItem = items[existingIndex];
         items[existingIndex] = {
           ...existingItem,
           ...item,
           reviews_completed: item.reviews_completed || existingItem.reviews_completed || [],
-          reviews_missed: item.reviews_missed || existingItem.reviews_missed || []
+          reviews_missed: item.reviews_missed || existingItem.reviews_missed || [],
+          updated_at: nowIso
         };
       } else {
-        items.push(item);
+        items.push({
+          ...item,
+          updated_at: item.updated_at || nowIso
+        });
       }
 
       await StorageAdapter.set(STORAGE_KEYS.ITEMS, JSON.stringify(items));
+      if (item && item.id) {
+        await this.clearDeletedItemId(item.id);
+      }
+      if (typeof CloudSync !== 'undefined') CloudSync.markDirty();
       return true;
     } catch (error) {
       Logger.error('Error saving item:', error);
@@ -296,10 +308,47 @@ const Storage = {
       const items = await this.getAllItems();
       const filtered = items.filter(item => item.id !== itemId);
       await StorageAdapter.set(STORAGE_KEYS.ITEMS, JSON.stringify(filtered));
+      await this.recordDeletedItemId(itemId);
+      if (typeof CloudSync !== 'undefined') CloudSync.markDirty();
       return true;
     } catch (error) {
       Logger.error('Error deleting item:', error);
       return false;
+    }
+  },
+
+  async getDeletedItemIds() {
+    try {
+      const raw = await StorageAdapter.get(STORAGE_KEYS.DELETED_ITEMS);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      return {};
+    }
+  },
+
+  async recordDeletedItemId(itemId) {
+    if (!itemId) return;
+    try {
+      const deleted = await this.getDeletedItemIds();
+      deleted[itemId] = new Date().toISOString();
+      await StorageAdapter.set(STORAGE_KEYS.DELETED_ITEMS, JSON.stringify(deleted));
+    } catch (error) {
+      Logger.error('Error recording deleted item tombstone:', error);
+    }
+  },
+
+  async clearDeletedItemId(itemId) {
+    if (!itemId) return;
+    try {
+      const deleted = await this.getDeletedItemIds();
+      if (Object.prototype.hasOwnProperty.call(deleted, itemId)) {
+        delete deleted[itemId];
+        await StorageAdapter.set(STORAGE_KEYS.DELETED_ITEMS, JSON.stringify(deleted));
+      }
+    } catch (error) {
+      Logger.error('Error clearing deleted item tombstone:', error);
     }
   },
 
@@ -309,7 +358,15 @@ const Storage = {
    */
   async deleteAllItems() {
     try {
+      const existing = await this.getAllItems();
+      const deleted = await this.getDeletedItemIds();
+      const nowIso = new Date().toISOString();
+      existing.forEach(item => {
+        if (item && item.id) deleted[item.id] = nowIso;
+      });
       await StorageAdapter.set(STORAGE_KEYS.ITEMS, JSON.stringify([]));
+      await StorageAdapter.set(STORAGE_KEYS.DELETED_ITEMS, JSON.stringify(deleted));
+      if (typeof CloudSync !== 'undefined') CloudSync.markDirty();
       return true;
     } catch (error) {
       Logger.error('Error deleting all items:', error);
@@ -332,7 +389,11 @@ const Storage = {
 
   async saveBacklogQueue(queue) {
     try {
-      await StorageAdapter.set(STORAGE_KEYS.BACKLOG_QUEUE, JSON.stringify(queue));
+      const stamped = queue && typeof queue === 'object'
+        ? { ...queue, updated_at: new Date().toISOString() }
+        : queue;
+      await StorageAdapter.set(STORAGE_KEYS.BACKLOG_QUEUE, JSON.stringify(stamped));
+      if (typeof CloudSync !== 'undefined') CloudSync.markDirty();
       return true;
     } catch (error) {
       Logger.error('Error saving backlog queue:', error);
@@ -343,6 +404,7 @@ const Storage = {
   async clearBacklogQueue() {
     try {
       await StorageAdapter.remove(STORAGE_KEYS.BACKLOG_QUEUE);
+      if (typeof CloudSync !== 'undefined') CloudSync.markDirty();
       return true;
     } catch (error) {
       Logger.error('Error clearing backlog queue:', error);
@@ -398,9 +460,14 @@ const Storage = {
    */
   async clearAll() {
     try {
+      // Disconnect sync first so a local reset never wipes the user's cloud vault
+      if (typeof CloudSync !== 'undefined') {
+        await CloudSync.disconnect();
+      }
       await StorageAdapter.remove(STORAGE_KEYS.CONFIG);
       await StorageAdapter.remove(STORAGE_KEYS.ITEMS);
       await StorageAdapter.remove(STORAGE_KEYS.BACKLOG_QUEUE);
+      await StorageAdapter.remove(STORAGE_KEYS.DELETED_ITEMS);
       return true;
     } catch (error) {
       Logger.error('Error clearing data:', error);
@@ -448,6 +515,7 @@ const Storage = {
         await this.saveBacklogQueue(data.backlog_queue);
       }
 
+      if (typeof CloudSync !== 'undefined') CloudSync.markDirty();
       return true;
     } catch (error) {
       Logger.error('Error importing data:', error);

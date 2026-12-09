@@ -1,0 +1,20 @@
+{
+  "name": "monthlyquran-sync-service",
+  "version": "1.0.0",
+  "description": "Lightweight code-only cloud sync microservice for MonthlyQuran",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}

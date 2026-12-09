@@ -17,6 +17,7 @@ const urlsToCache = [
   './core/js/adapter/storage.js',
   './core/js/adapter/notifications.js',
   './core/js/storage.js',
+  './core/js/sync.js',
   './core/js/backlog.js',
   './core/js/quran-api.js',
   './core/js/madina-layout.js',

@@ -1,0 +1,33 @@
+services:
+  monthlyquran-sync:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: monthlyquran-sync
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT:-3000}
+      DB_PATH: /data/sync.sqlite3
+      SERVER_PEPPER: ${SERVER_PEPPER:?SERVER_PEPPER must be set in production}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      VAULT_TTL_DAYS: ${VAULT_TTL_DAYS:-365}
+    volumes:
+      - monthlyquran_sync_data:/data
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  monthlyquran_sync_data:

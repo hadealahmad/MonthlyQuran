@@ -91,8 +91,7 @@ const PageTextCache = {
 
 const QuranAPI = {
   API_BASE_URL: 'https://api.alquran.cloud/v1',
-  // Keep staging base: production api.mp3quran.net/v4 returns HTTP 404 for ayah-timings endpoints.
-  MP3QURAN_API_BASE: 'https://api-staging.mp3quran.net/v4',
+  MP3QURAN_API_BASE: 'https://api.mp3quran.net/v4',
   MP3QURAN_CDN_BASE: 'https://cdn.mp3quran.net/audio',
   STORAGE_KEY: 'quran_surah_metadata',
   cache: PageTextCache,

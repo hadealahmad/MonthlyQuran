@@ -105,6 +105,28 @@ const App = {
       Notifications.init();
     }
 
+    // Initialize Code-Only Cloud Sync
+    if (typeof CloudSync !== 'undefined') {
+      CloudSync.init();
+      document.addEventListener('mq:sync-applied', async () => {
+        const syncedConfig = await Storage.getConfig();
+        if (syncedConfig) {
+          await Theme.setTheme(syncedConfig.theme || 'light', false);
+          i18n.init(syncedConfig.language || 'en');
+          i18n.translatePage();
+          UI.updateLanguageToggles();
+        }
+        const currentView = await Storage.getCurrentView();
+        if (currentView === 'today-view') {
+          await UI.renderTodayView(UI.currentDate || new Date());
+        } else if (currentView === 'progress-view') {
+          await UI.renderProgressView();
+        } else if (currentView === 'settings-view') {
+          await UI.renderSettingsView();
+        }
+      });
+    }
+
     // Initialize PWA install prompt
     this.initInstallPrompt();
 

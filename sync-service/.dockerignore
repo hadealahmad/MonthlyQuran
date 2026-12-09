@@ -1,0 +1,8 @@
+node_modules
+test
+.env
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+README.md
+docker-compose.yml

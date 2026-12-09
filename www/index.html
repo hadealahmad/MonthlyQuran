@@ -367,6 +367,38 @@
                         <div class="settings-group">
                             <div class="settings-group-title" data-i18n="settings.dataGroup">Data &amp; Backup</div>
                             <div class="settings-card">
+                                <div id="settings-sync-panel" class="sync-panel">
+                                    <div class="sync-panel-header">
+                                        <span class="sync-panel-title" data-i18n="sync.title">Cloud Sync (Code Only)</span>
+                                    </div>
+                                    <p class="sync-panel-desc" data-i18n="sync.description">Sync your progress across phone, web, and browser extensions using a private code. No email or account required.</p>
+
+                                    <div id="sync-disconnected-box">
+                                        <button type="button" id="sync-create-btn" class="btn btn-primary btn-full" data-i18n="sync.createCode">Create Sync Code</button>
+                                        <div class="sync-connect-row" style="margin-top: 0.5rem;">
+                                            <input type="text" id="sync-code-input" class="input" data-i18n-placeholder="sync.connectPlaceholder" placeholder="MQ-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+                                            <button type="button" id="sync-connect-btn" class="btn btn-outline btn-sm" data-i18n="sync.connectBtn">Connect</button>
+                                        </div>
+                                    </div>
+
+                                    <div id="sync-connected-box" class="hidden">
+                                        <div class="sync-code-box">
+                                            <span id="sync-code-display" class="sync-code-value"></span>
+                                            <div class="sync-code-actions">
+                                                <button type="button" id="sync-reveal-btn" class="btn btn-ghost btn-sm" data-i18n="sync.reveal">Show</button>
+                                                <button type="button" id="sync-copy-btn" class="btn btn-outline btn-sm" data-i18n="sync.copyCode">Copy</button>
+                                            </div>
+                                        </div>
+                                        <p id="sync-status-text" class="sync-status-text" style="margin-top: 0.5rem;"></p>
+                                        <p class="sync-warning-note" style="margin-top: 0.375rem;" data-i18n="sync.saveWarning">No email is stored — save this code safely (e.g. Notes or Password Manager) to restore on another device.</p>
+                                        <div class="sync-actions-row" style="margin-top: 0.625rem;">
+                                            <button type="button" id="sync-now-btn" class="btn btn-outline btn-sm" data-i18n="sync.syncNow">Sync Now</button>
+                                            <button type="button" id="sync-disconnect-btn" class="btn btn-outline btn-sm" data-i18n="sync.disconnect">Disconnect</button>
+                                        </div>
+                                        <button type="button" id="sync-delete-btn" class="btn btn-ghost btn-sm btn-full" style="margin-top: 0.375rem; color: var(--destructive-bg);" data-i18n="sync.deleteCloud">Delete Cloud Copy</button>
+                                    </div>
+                                </div>
+
                                 <button type="button" id="settings-export-btn" class="btn btn-outline btn-full"
                                     data-i18n="settings.exportData">Export Data</button>
                                 <button type="button" id="settings-import-btn" class="btn btn-outline btn-full"
@@ -519,6 +551,7 @@
     <script src="core/js/utils/debounce.js"></script>
     <script src="core/js/adapter/storage.js"></script>
     <script src="core/js/storage.js"></script>
+    <script src="core/js/sync.js"></script>
     <script src="core/js/backlog.js"></script>
     <script src="core/js/quran-api.js"></script>
     <script src="core/js/madina-layout.js"></script>
