@@ -143,4 +143,11 @@ Detailed documentation lives in the [`docs/`](docs/README.md) folder:
 
 ## License
 
-MIT License
+This work is an endowment (waqf) dedicated to God Almighty under the terms of the Waqf Digital Public License - Version 1.0: Level 1 — Waqf with Attribution (`WaqfDPL-Isnad-1.0`).
+Full license text and guide: https://waqftech.org/en/license
+
+هذا العمل هو وَقْفٌ لله تعالى تحت شروط رُخصة وَقْف الرَّقْمِيَّة العامَّة - الإصدار الأول: وقف بالإسناد (`WaqfDPL-Isnad-1.0`).
+للاطلاع على نص الرخصة وشرحها: https://waqftech.org/license
+
+- Authoritative Arabic text: [LICENSE.md](LICENSE.md)
+- English translation: [LICENSE.en.md](LICENSE.en.md)
